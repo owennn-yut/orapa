@@ -895,10 +895,11 @@ window.ORAPA = {
   backup() { const out = {}; GAMES.forEach(g => { if (apps[g]) out[g] = apps[g].get(); }); return 'ORAPA1:' + toB64(JSON.stringify({ v: 1, games: out })); },
   restore(text) {
     // (escaped twice: this file is a template literal)
-    const raw = String(text || ''), at = raw.indexOf('ORAPA1:');
+    // case-blind: iPhone can take "ORAPA1:..." for a web address and paste its start as "orapa1:"
+    const raw = String(text || ''), hit = /orapa1:/i.exec(raw), at = hit ? hit.index : -1;
     if (at < 0) throw new Error(raw.trim() ? 'notcode' : 'blank');
     let body = raw.slice(at + 7);
-    const again = body.indexOf('ORAPA1:'); if (again >= 0) body = body.slice(0, again); // pasted twice: the first one
+    const again = body.search(/orapa1:/i); if (again >= 0) body = body.slice(0, again); // pasted twice: the first one
     body = body.replace(/[\s\u200b-\u200d\u2060\ufeff]/g, ''); // line breaks, spaces, invisible marks
     body = (body.match(/^[A-Za-z0-9+\/]*=*/) || [''])[0]; // stop where other text starts, such as a note after it
     let data;
