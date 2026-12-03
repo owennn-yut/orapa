@@ -894,9 +894,15 @@ window.ORAPA = {
   cloud: () => state,
   backup() { const out = {}; GAMES.forEach(g => { if (apps[g]) out[g] = apps[g].get(); }); return 'ORAPA1:' + toB64(JSON.stringify({ v: 1, games: out })); },
   restore(text) {
-    const s = String(text || '').replace(/\s+/g, ''); // (escaped twice: this file is a template literal)
-    if (!s.startsWith('ORAPA1:')) throw new Error('code');
-    const data = JSON.parse(fromB64(s.slice(7)));
+    // (escaped twice: this file is a template literal)
+    const raw = String(text || ''), at = raw.indexOf('ORAPA1:');
+    if (at < 0) throw new Error(raw.trim() ? 'notcode' : 'blank');
+    let body = raw.slice(at + 7);
+    const again = body.indexOf('ORAPA1:'); if (again >= 0) body = body.slice(0, again); // pasted twice: the first one
+    body = body.replace(/[\s\u200b-\u200d\u2060\ufeff]/g, ''); // line breaks, spaces, invisible marks
+    body = (body.match(/^[A-Za-z0-9+\/]*=*/) || [''])[0]; // stop where other text starts, such as a note after it
+    let data;
+    try { data = JSON.parse(fromB64(body)); } catch (e) { const err = new Error('broken'); err.len = body.length + 7; throw err; }
     let n = 0;
     GAMES.forEach(g => { const b = data && data.games && data.games[g]; if (b && b.S && apps[g]) { b.t = Date.now(); apps[g].set(b); if (state === 'on') { loaded[g] = true; queue(g, apps[g].get(), true); } n++; } });
     if (!n) throw new Error('empty');
@@ -1891,13 +1897,22 @@ const CLOUD_TEXT = {
   off: '紀錄只存在這台裝置的瀏覽器裡。在 iPhone 上，完全關掉 App 或瀏覽器後紀錄可能會消失，離開前可以先複製備份碼。',
   local: '紀錄存在這台裝置的瀏覽器裡，大退、重開機都不會清掉。換手機或換瀏覽器時，用備份碼搬過去。' + (isIOS && !navigator.standalone ? '用 Safari 開的話，連續 7 天沒打開會被清掉；加到主畫面玩就不會。' : ''),
 };
+// why a pasted backup code could not be read, in words that say what to do next
+function bkError(e) {
+  const m = e && e.message;
+  if (m === 'blank') return '還沒貼上備份碼。';
+  if (m === 'notcode') return '貼上的不是備份碼：備份碼開頭是「ORAPA1:」。剪貼簿裡可能是別的東西（例如題目代碼），回原本的地方再按一次「複製備份碼」。';
+  if (m === 'broken') return `備份碼不完整：貼上的只有 ${e.len} 個字，可能少複製了一段。原本的備份碼有幾個字，寫在「複製備份碼」下面。`;
+  if (m === 'empty') return '這段備份碼裡沒有紀錄。';
+  return '還原時出錯了：' + m;
+}
 function keepBox() {
   if (!window.ORAPA) return '';
   const st = cloudState();
   return `<div class="box"><h2>紀錄保存</h2><p class="hint" style="margin-top:0">${CLOUD_TEXT[st] || CLOUD_TEXT.off}</p>
   <div class="row"><button class="btn" data-act="bkCopy">複製備份碼</button><button class="btn" data-act="bkOpen">貼上還原</button></div>
-  ${ui.bkShow ? `<textarea class="code" readonly rows="3" style="margin-top:8px" aria-label="備份碼">${esc(ui.bkShow)}</textarea><p class="hint">備份碼包含三個遊戲的收藏、備注、進度和破案紀錄。</p>` : ''}
-  ${ui.bkOpen ? `<textarea id="bkIn" class="code" rows="3" style="margin-top:8px" placeholder="把備份碼貼在這裡" aria-label="貼上備份碼"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="bkGo">還原</button><button class="btn" data-act="bkClose">取消</button></div><p class="hint">還原會用備份碼裡的紀錄取代目前的紀錄。</p>` : ''}</div>`;
+  ${ui.bkShow ? `<textarea class="code" readonly rows="3" style="margin-top:8px" aria-label="備份碼">${esc(ui.bkShow)}</textarea><p class="hint">備份碼包含三個遊戲的收藏、備注、進度和破案紀錄，共 ${ui.bkShow.length} 個字。</p>` : ''}
+  ${ui.bkOpen ? `<textarea id="bkIn" class="code" rows="3" style="margin-top:8px" placeholder="把備份碼貼在這裡" aria-label="貼上備份碼">${esc(ui.bkIn || '')}</textarea>${ui.bkErr ? `<p class="hint warn" role="alert">${esc(ui.bkErr)}</p>` : ''}<div class="row" style="margin-top:8px"><button class="btn pri" data-act="bkGo">還原</button><button class="btn" data-act="bkClose">取消</button></div><p class="hint">還原會用備份碼裡的紀錄取代目前的紀錄。</p>` : ''}</div>`;
 }
 const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">⚠ 紀錄只是暫存，離開前可以到下方「紀錄保存」複製備份碼。</p>' : '';
 function logRow(act, pressed, n, s, v) {
@@ -2140,11 +2155,12 @@ function act(a) {
     else toast('請手動複製下面的備份碼');
     return;
   }
-  if (k === 'bkOpen') { ui.bkOpen = true; ui.bkShow = null; render(); const t = $('#bkIn'); if (t) t.focus(); return; }
+  if (k === 'bkOpen') { ui.bkOpen = true; ui.bkShow = null; ui.bkIn = ''; ui.bkErr = ''; render(); const t = $('#bkIn'); if (t) t.focus(); return; }
   if (k === 'bkClose') { ui.bkOpen = false; render(); return; }
   if (k === 'bkGo') {
     const t = $('#bkIn'); if (!t || !window.ORAPA) return;
-    try { const n = window.ORAPA.restore(t.value); ui.bkOpen = false; render(); toast(`已還原 ${n} 個遊戲的紀錄`); } catch (e) { toast('看不懂這段備份碼，請確認有完整複製'); }
+    try { const n = window.ORAPA.restore(t.value); ui.bkOpen = false; ui.bkIn = ''; ui.bkErr = ''; render(); toast(`已還原 ${n} 個遊戲的紀錄`); }
+    catch (e) { ui.bkIn = t.value; ui.bkErr = bkError(e); render(); }
     return;
   }
   if (k === 'clearMarks') { S.marks = {}; render(); save(); toast('標記都清掉了'); return; }
@@ -2673,13 +2689,22 @@ const CLOUD_TEXT = {
   off: '紀錄只存在這台裝置的瀏覽器裡。在 iPhone 上，完全關掉 App 或瀏覽器後紀錄可能會消失，離開前可以先複製備份碼。',
   local: '紀錄存在這台裝置的瀏覽器裡，大退、重開機都不會清掉。換手機或換瀏覽器時，用備份碼搬過去。' + (isIOS && !navigator.standalone ? '用 Safari 開的話，連續 7 天沒打開會被清掉；加到主畫面玩就不會。' : ''),
 };
+// why a pasted backup code could not be read, in words that say what to do next
+function bkError(e) {
+  const m = e && e.message;
+  if (m === 'blank') return '還沒貼上備份碼。';
+  if (m === 'notcode') return '貼上的不是備份碼：備份碼開頭是「ORAPA1:」。剪貼簿裡可能是別的東西（例如題目代碼），回原本的地方再按一次「複製備份碼」。';
+  if (m === 'broken') return `備份碼不完整：貼上的只有 ${e.len} 個字，可能少複製了一段。原本的備份碼有幾個字，寫在「複製備份碼」下面。`;
+  if (m === 'empty') return '這段備份碼裡沒有紀錄。';
+  return '還原時出錯了：' + m;
+}
 function keepBox() {
   if (!window.ORAPA) return '';
   const st = cloudState();
   return `<div class="box"><h2>紀錄保存</h2><p class="hint" style="margin-top:0">${CLOUD_TEXT[st] || CLOUD_TEXT.off}</p>
   <div class="row"><button class="btn" data-act="bkCopy">複製備份碼</button><button class="btn" data-act="bkOpen">貼上還原</button></div>
-  ${ui.bkShow ? `<textarea class="code" readonly rows="3" style="margin-top:8px" aria-label="備份碼">${esc(ui.bkShow)}</textarea><p class="hint">備份碼包含三個遊戲的收藏、備注、進度和破案紀錄。</p>` : ''}
-  ${ui.bkOpen ? `<textarea id="bkIn" class="code" rows="3" style="margin-top:8px" placeholder="把備份碼貼在這裡" aria-label="貼上備份碼"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="bkGo">還原</button><button class="btn" data-act="bkClose">取消</button></div><p class="hint">還原會用備份碼裡的紀錄取代目前的紀錄。</p>` : ''}</div>`;
+  ${ui.bkShow ? `<textarea class="code" readonly rows="3" style="margin-top:8px" aria-label="備份碼">${esc(ui.bkShow)}</textarea><p class="hint">備份碼包含三個遊戲的收藏、備注、進度和破案紀錄，共 ${ui.bkShow.length} 個字。</p>` : ''}
+  ${ui.bkOpen ? `<textarea id="bkIn" class="code" rows="3" style="margin-top:8px" placeholder="把備份碼貼在這裡" aria-label="貼上備份碼">${esc(ui.bkIn || '')}</textarea>${ui.bkErr ? `<p class="hint warn" role="alert">${esc(ui.bkErr)}</p>` : ''}<div class="row" style="margin-top:8px"><button class="btn pri" data-act="bkGo">還原</button><button class="btn" data-act="bkClose">取消</button></div><p class="hint">還原會用備份碼裡的紀錄取代目前的紀錄。</p>` : ''}</div>`;
 }
 const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">⚠ 紀錄只是暫存，離開前可以到下方「紀錄保存」複製備份碼。</p>' : '';
 function logRow(act, pressed, n, s, v) {
@@ -2926,11 +2951,12 @@ function act(a) {
     else toast('請手動複製下面的備份碼');
     return;
   }
-  if (k === 'bkOpen') { ui.bkOpen = true; ui.bkShow = null; render(); const t = $('#bkIn'); if (t) t.focus(); return; }
+  if (k === 'bkOpen') { ui.bkOpen = true; ui.bkShow = null; ui.bkIn = ''; ui.bkErr = ''; render(); const t = $('#bkIn'); if (t) t.focus(); return; }
   if (k === 'bkClose') { ui.bkOpen = false; render(); return; }
   if (k === 'bkGo') {
     const t = $('#bkIn'); if (!t || !window.ORAPA) return;
-    try { const n = window.ORAPA.restore(t.value); ui.bkOpen = false; render(); toast(`已還原 ${n} 個遊戲的紀錄`); } catch (e) { toast('看不懂這段備份碼，請確認有完整複製'); }
+    try { const n = window.ORAPA.restore(t.value); ui.bkOpen = false; ui.bkIn = ''; ui.bkErr = ''; render(); toast(`已還原 ${n} 個遊戲的紀錄`); }
+    catch (e) { ui.bkIn = t.value; ui.bkErr = bkError(e); render(); }
     return;
   }
   if (k === 'clearMarks') { S.marks = {}; render(); save(); toast('標記都清掉了'); return; }
@@ -3450,13 +3476,22 @@ const CLOUD_TEXT = {
   off: '紀錄只存在這台裝置的瀏覽器裡。在 iPhone 上，完全關掉 App 或瀏覽器後紀錄可能會消失，離開前可以先複製備份碼。',
   local: '紀錄存在這台裝置的瀏覽器裡，大退、重開機都不會清掉。換手機或換瀏覽器時，用備份碼搬過去。' + (isIOS && !navigator.standalone ? '用 Safari 開的話，連續 7 天沒打開會被清掉；加到主畫面玩就不會。' : ''),
 };
+// why a pasted backup code could not be read, in words that say what to do next
+function bkError(e) {
+  const m = e && e.message;
+  if (m === 'blank') return '還沒貼上備份碼。';
+  if (m === 'notcode') return '貼上的不是備份碼：備份碼開頭是「ORAPA1:」。剪貼簿裡可能是別的東西（例如題目代碼），回原本的地方再按一次「複製備份碼」。';
+  if (m === 'broken') return `備份碼不完整：貼上的只有 ${e.len} 個字，可能少複製了一段。原本的備份碼有幾個字，寫在「複製備份碼」下面。`;
+  if (m === 'empty') return '這段備份碼裡沒有紀錄。';
+  return '還原時出錯了：' + m;
+}
 function keepBox() {
   if (!window.ORAPA) return '';
   const st = cloudState();
   return `<div class="box"><h2>紀錄保存</h2><p class="hint" style="margin-top:0">${CLOUD_TEXT[st] || CLOUD_TEXT.off}</p>
   <div class="row"><button class="btn" data-act="bkCopy">複製備份碼</button><button class="btn" data-act="bkOpen">貼上還原</button></div>
-  ${ui.bkShow ? `<textarea class="code" readonly rows="3" style="margin-top:8px" aria-label="備份碼">${esc(ui.bkShow)}</textarea><p class="hint">備份碼包含三個遊戲的收藏、備注、進度和破案紀錄。</p>` : ''}
-  ${ui.bkOpen ? `<textarea id="bkIn" class="code" rows="3" style="margin-top:8px" placeholder="把備份碼貼在這裡" aria-label="貼上備份碼"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="bkGo">還原</button><button class="btn" data-act="bkClose">取消</button></div><p class="hint">還原會用備份碼裡的紀錄取代目前的紀錄。</p>` : ''}</div>`;
+  ${ui.bkShow ? `<textarea class="code" readonly rows="3" style="margin-top:8px" aria-label="備份碼">${esc(ui.bkShow)}</textarea><p class="hint">備份碼包含三個遊戲的收藏、備注、進度和破案紀錄，共 ${ui.bkShow.length} 個字。</p>` : ''}
+  ${ui.bkOpen ? `<textarea id="bkIn" class="code" rows="3" style="margin-top:8px" placeholder="把備份碼貼在這裡" aria-label="貼上備份碼">${esc(ui.bkIn || '')}</textarea>${ui.bkErr ? `<p class="hint warn" role="alert">${esc(ui.bkErr)}</p>` : ''}<div class="row" style="margin-top:8px"><button class="btn pri" data-act="bkGo">還原</button><button class="btn" data-act="bkClose">取消</button></div><p class="hint">還原會用備份碼裡的紀錄取代目前的紀錄。</p>` : ''}</div>`;
 }
 const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">⚠ 紀錄只是暫存，離開前可以到下方「紀錄保存」複製備份碼。</p>' : '';
 function logRow(act, pressed, n, s, v) {
@@ -3703,11 +3738,12 @@ function act(a) {
     else toast('請手動複製下面的備份碼');
     return;
   }
-  if (k === 'bkOpen') { ui.bkOpen = true; ui.bkShow = null; render(); const t = $('#bkIn'); if (t) t.focus(); return; }
+  if (k === 'bkOpen') { ui.bkOpen = true; ui.bkShow = null; ui.bkIn = ''; ui.bkErr = ''; render(); const t = $('#bkIn'); if (t) t.focus(); return; }
   if (k === 'bkClose') { ui.bkOpen = false; render(); return; }
   if (k === 'bkGo') {
     const t = $('#bkIn'); if (!t || !window.ORAPA) return;
-    try { const n = window.ORAPA.restore(t.value); ui.bkOpen = false; render(); toast(`已還原 ${n} 個遊戲的紀錄`); } catch (e) { toast('看不懂這段備份碼，請確認有完整複製'); }
+    try { const n = window.ORAPA.restore(t.value); ui.bkOpen = false; ui.bkIn = ''; ui.bkErr = ''; render(); toast(`已還原 ${n} 個遊戲的紀錄`); }
+    catch (e) { ui.bkIn = t.value; ui.bkErr = bkError(e); render(); }
     return;
   }
   if (k === 'clearMarks') { S.marks = {}; render(); save(); toast('標記都清掉了'); return; }
