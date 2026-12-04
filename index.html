@@ -121,6 +121,7 @@ h1 b{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--acc);
 .log .n{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
+.lockb{pointer-events:none}.lockb circle{fill:#121316;stroke:#fff;stroke-width:.04}.lockb path{fill:none;stroke:#fff;stroke-width:.045}.lockb rect{fill:#fff}
 .rfilt{display:grid;gap:8px;margin:8px 0 10px}
 .rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
 .rfilt .seg button[aria-pressed=true]{color:var(--bg)}
@@ -385,6 +386,7 @@ h1 .dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;backgrou
 .log .n{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
+.lockb{pointer-events:none}.lockb circle{fill:#121316;stroke:#fff;stroke-width:.04}.lockb path{fill:none;stroke:#fff;stroke-width:.045}.lockb rect{fill:#fff}
 .rfilt{display:grid;gap:8px;margin:8px 0 10px}
 .rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
 .rfilt .seg button[aria-pressed=true]{color:var(--bg)}
@@ -655,6 +657,7 @@ h1 .gem{display:inline-block;width:.34em;height:.34em;background:#5fc4d6;transfo
 .log .n{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
+.lockb{pointer-events:none}.lockb circle{fill:#121316;stroke:#fff;stroke-width:.04}.lockb path{fill:none;stroke:#fff;stroke-width:.045}.lockb rect{fill:#fff}
 .rfilt{display:grid;gap:8px;margin:8px 0 10px}
 .rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
 .rfilt .seg button[aria-pressed=true]{color:var(--bg)}
@@ -1643,6 +1646,9 @@ const target = () => ui.view === 'host' ? HS.layout : S.guess;
 const editable = () => ui.view === 'host' ? HS.phase === 'setup' : !S.over;
 // the placed piece currently selected for in-place rotation
 const focusPid = () => ui.focus && !ui.hold && editable() && target()[ui.focus] ? ui.focus : null;
+// a piece the player is sure of, locked in solo play: it cannot be dragged, turned or put back until unlocked
+const isLocked = pid => ui.view === 'solo' && !S.over && !!(S.lock && S.lock[pid]) && !!S.guess[pid];
+const LOCKMSG = '鎖住了，要改先按「解鎖」';
 const GAME = '221b';
 let lastT = 0; // when this record last changed (0 = never touched on this device)
 let freshBoot = false; // nothing was stored on this device when the page opened
@@ -1784,6 +1790,7 @@ function pieceAt(p, L) {
 const ghostGeo = () => { if (!ui.hold || !ui.ptr) return null; const h = E.handle(ui.hold.pid, ui.hold.r); return E.shape(ui.hold.pid, ui.hold.r, ui.ptr[0] - h[0], ui.ptr[1] - h[1]); };
 
 // ---------- drawing ----------
+function lockBadge(g) { const ps = g.triV.flat().map(XY), x = ps.reduce((a, q) => a + q[0], 0) / ps.length, y = ps.reduce((a, q) => a + q[1], 0) / ps.length; return `<g class="lockb" transform="translate(${f3(x)} ${f3(y)})"><circle r=".26"/><path d="M-.085 -.02v-.075a.085 .085 0 0 1 .17 0v.075"/><rect x="-.125" y="-.03" width=".25" height=".18" rx=".03"/></g>`; }
 function pieceSVG(g, mode) {
   const col = PCOL[E.PIECE[g.pid].c], cnt = new Map(), segs = [];
   g.triV.forEach(vs => { for (let j = 0; j < 3; j++) { const p = vs[j], q = vs[(j + 1) % 3], k = [P2(p), P2(q)].sort().join('|'); if (!cnt.has(k)) { cnt.set(k, 0); segs.push([k, p, q]); } cnt.set(k, cnt.get(k) + 1); } });
@@ -1833,6 +1840,7 @@ function drawBoard() {
     else s += guessL().map(g => pieceSVG(g, 'solid')).join('');
     s += linesSVG(S.lines || {});
     s += focusMark();
+    s += guessL().filter(g => isLocked(g.pid)).map(lockBadge).join(''); // on top, so a selection or the ring's bar never hides it
     if (ui.sel && ui.sel.type === 's') {
       const sh = S.shots[ui.sel.i];
       if (sh) {
@@ -1904,7 +1912,8 @@ function drawAim() {
   }
   const fp = focusPid();
   if (fp) {
-    el.innerHTML = `<span class="msg">已選 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：按旋轉會原地轉；滾輪、右鍵或 R 鍵也可以。按住可以直接拖到別處。</span><span class="short">：按住可拖動，按鈕原地轉</span></span><span class="btns">${rotBtns}<button data-act="move">移動</button><button data-act="unplace">收回</button></span>`;
+    if (isLocked(fp)) { el.innerHTML = `<span class="msg">已鎖定 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：鎖住的位置不能拖動、旋轉或收回，要改先解鎖。</span><span class="short">：位置鎖住了</span></span><span class="btns"><button data-act="lock">解鎖</button></span>`; return; }
+    el.innerHTML = `<span class="msg">已選 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：按旋轉會原地轉；滾輪、右鍵或 R 鍵也可以。按住可以直接拖到別處。</span><span class="short">：按住可拖動，按鈕原地轉</span></span><span class="btns">${rotBtns}<button data-act="move">移動</button><button data-act="unplace">收回</button>${ui.view === 'solo' ? '<button data-act="lock">鎖定</button>' : ''}</span>`;
     return;
   }
   const sel = ui.sel && (ui.sel.type === 's' ? S.shots[ui.sel.i] : ui.sel.type === 'h' ? HS.shots[ui.sel.i] : null);
@@ -1920,9 +1929,9 @@ const match = (r, s) => r.exit === s.exit && r.colors === s.c;
 
 // ---------- side panels ----------
 function palette(pids, placed) {
-  return `<div class="pal">${pids.map(pid => { const P = E.PIECE[pid], on = ui.hold && ui.hold.pid === pid; return `<button data-act="pal:${pid}" aria-pressed="${on}" class="${placed[pid] ? 'done' : ''}"${editable() ? '' : ' disabled'}>${miniSVG(pid)}<span>${esc(P.n)}</span><small>${CN[P.c]}${P.walls.length ? '・有牆' : ''}${placed[pid] ? '・已放' : ''}</small></button>`; }).join('')}</div>`;
+  return `<div class="pal">${pids.map(pid => { const P = E.PIECE[pid], on = ui.hold && ui.hold.pid === pid; return `<button data-act="pal:${pid}" aria-pressed="${on}" class="${placed[pid] ? 'done' : ''}"${editable() ? '' : ' disabled'}>${miniSVG(pid)}<span>${esc(P.n)}</span><small>${CN[P.c]}${P.walls.length ? '・有牆' : ''}${placed[pid] ? (isLocked(pid) ? '・已鎖' : '・已放') : ''}</small></button>`; }).join('')}</div>`;
 }
-const TOOLHINT = { line: '從一個交叉點按住，拖到另一個交叉點，就會沿著三角形的邊畫一條線；點一下畫好的線可以擦掉。只是你的筆記，不算行動。', place: '點道具拿起來，再點盤面放下。放下後用盤面下方的旋轉鈕原地轉；點盤上的道具可以拿起來移動；滑鼠停在道具上滾滾輪或按右鍵也能直接轉。', mark: '「×」標確定沒有東西的格子，「?」標可能有東西、但還不確定的格子。先選記號再點格子，按住滑過去可以一次標一整排；點到同一種記號會擦掉。只是你的筆記，不算行動。' };
+const TOOLHINT = { line: '從一個交叉點按住，拖到另一個交叉點，就會沿著三角形的邊畫一條線；點一下畫好的線可以擦掉。只是你的筆記，不算行動。', place: '點道具拿起來，再點盤面放下。確定的道具選起來按「鎖定」，就不會不小心被拖走。放下後用盤面下方的旋轉鈕原地轉；點盤上的道具可以拿起來移動；滑鼠停在道具上滾滾輪或按右鍵也能直接轉。', mark: '「×」標確定沒有東西的格子，「?」標可能有東西、但還不確定的格子。先選記號再點格子，按住滑過去可以一次標一整排；點到同一種記號會擦掉。只是你的筆記，不算行動。' };
 const mkRow = () => `<div class="row mkrow"><button class="chip" data-act="mk:1" aria-pressed="${ui.mk === 1}">× 確定是空的</button><button class="chip" data-act="mk:2" aria-pressed="${ui.mk === 2}">? 可疑</button><button class="btn" data-act="clearMarks"${Object.keys(S.marks).length ? '' : ' disabled'}>清除標記</button></div>`;
 const lineRow = () => `<div class="row mkrow">${['R', 'Y', 'B', 'W'].map(c => `<button class="chip" data-act="lc:${c}" aria-pressed="${ui.lc === c}"><span class="sw" style="background:${LCOL[c]}"></span>${LNAME[c]}</button>`).join('')}<button class="btn" data-act="clearLines"${Object.keys(S.lines || {}).length ? '' : ' disabled'}>清除線條</button></div>`;
 const quickTools = () => `<div class="qt" role="group" aria-label="工具"><button data-act="tool:place" aria-pressed="${ui.tool === 'place'}">擺放</button><button data-act="mk:1" aria-pressed="${ui.tool === 'mark' && ui.mk === 1}">× 空白</button><button data-act="tool:line" aria-pressed="${ui.tool === 'line'}">畫線</button><button data-act="mk:2" aria-pressed="${ui.tool === 'mark' && ui.mk === 2}">? 可疑</button></div>`;
@@ -1988,7 +1997,7 @@ function soloSide() {
   return `<div class="box"><div class="statrow"><div class="stats"><div><b>${S.shots.length}</b>發雷射</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺道具'], ['mark', '標記'], ['line', '畫線']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">${S.hidden ? `這題有 ${S.pids.length} 件道具，是哪 ${S.pids.length} 件要自己推<small class="hint">　已擺 ${Object.keys(S.guess).length} 件</small>` : `這題的 ${S.pids.length} 件道具`}</h2>${palette(palPids(), S.guess)}
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
   <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼牌，選方向發射雷射。</li><li>用出口和顏色推理，把這題的道具擺上盤面。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === modeOf() ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="B 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
@@ -2069,6 +2078,7 @@ function overlaps(g, pid) { return layoutOf(target()).some(x => x.pid !== pid &&
 function rotate(k) {
   if (ui.hold) { ui.hold.r = (ui.hold.r + k + 6) % 6; drawGhost(); drawAim(); return; }
   const pid = focusPid(); if (!pid) return;
+  if (isLocked(pid)) return toast(LOCKMSG);
   const pl = target()[pid], h0 = E.handle(pid, pl.r), V = [pl.ta + h0[0], pl.tb + h0[1]];
   for (let step = 1; step < 6; step++) {
     const r = (pl.r + k * step + 12) % 6, h = E.handle(pid, r), g = E.shape(pid, r, V[0] - h[0], V[1] - h[1]);
@@ -2088,7 +2098,7 @@ svg.addEventListener('click', ev => {
   if (!editable()) return;
   if (host || ui.tool === 'place') {
     const pid = pieceAt(p, layoutOf(target()));
-    if (pid) pickUp(pid);
+    if (pid) { if (isLocked(pid)) { ui.focus = ui.focus === pid ? null : pid; drawBoard(); drawAim(); } else pickUp(pid); }
     else if (focusPid()) { ui.focus = null; drawBoard(); drawAim(); }
     else if (T) toast('先在道具區點一件道具');
     return;
@@ -2123,7 +2133,7 @@ svg.addEventListener('pointerdown', ev => {
   if (startPaint(ev, p) || startLine(ev, p)) return;
   if (ui.hold) drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, lift: ev.pointerType === 'touch', grab: [0, 0] };
   else if (ui.view === 'host' || ui.tool === 'place') {
-    const pid = pieceAt(p, layoutOf(target())); if (!pid) return;
+    const pid = pieceAt(p, layoutOf(target())); if (!pid || isLocked(pid)) return; // a locked piece is only tapped, never dragged
     const pl = target()[pid], h = E.handle(pid, pl.r), v = nearestV(p);
     drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, lift: false, pid, orig: { ...pl }, grab: [pl.ta + h[0] - v[0], pl.tb + h[1] - v[1]] };
   } else return;
@@ -2273,8 +2283,8 @@ function act(a) {
     return;
   }
   if (k === 'rotL' || k === 'rotR') return rotate(k === 'rotR' ? 1 : -1);
-  if (k === 'move') { const pid = focusPid(); return pid && pickUp(pid); }
-  if (k === 'unplace') { const pid = focusPid(); if (pid) { delete target()[pid]; ui.focus = null; render(); save(); } return; }
+  if (k === 'move') { const pid = focusPid(); if (pid && isLocked(pid)) return toast(LOCKMSG); return pid && pickUp(pid); }
+  if (k === 'unplace') { const pid = focusPid(); if (pid && isLocked(pid)) return toast(LOCKMSG); if (pid) { delete target()[pid]; ui.focus = null; render(); save(); } return; }
   if (k === 'drop') return ui.ptr && placeAt(ui.ptr);
   if (k === 'putback') { ui.hold = null; ui.ptr = null; return render(); }
   if (k === 'sel') { const i = +y; ui.sel = ui.sel && ui.sel.type === x && ui.sel.i === i ? null : { type: x, i }; ui.aim = null; return render(); }
@@ -2288,7 +2298,13 @@ function act(a) {
     else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
   }
-  if (k === 'clearGuess') { S.guess = {}; ui.hold = null; ui.ptr = null; render(); save(); return; }
+  if (k === 'clearGuess') { const keep = {}; let n = 0; for (const p in S.guess) if (isLocked(p)) { keep[p] = S.guess[p]; n++; } S.guess = keep; ui.hold = null; ui.ptr = null; ui.focus = null; render(); save(); if (n) toast(`清空了，鎖住的 ${n} 件留著`); return; }
+  if (k === 'lock') {
+    const pid = focusPid(); if (!pid || ui.view !== 'solo') return;
+    S.lock = S.lock || {};
+    if (S.lock[pid]) { delete S.lock[pid]; toast(`${E.PIECE[pid].n}解鎖了`); } else { S.lock[pid] = true; toast(`${E.PIECE[pid].n}鎖住了，不會被拖走`); }
+    render(); save(); return;
+  }
   if (k === 'newg') { newSolo($('#nsel').value || 'k6'); render(); save(); return; }
   if (k === 'reveal') { S.over = true; ui.hold = null; ui.ptr = null; ui.aim = null; render(); save(); return; }
   if (k === 'codeGo') { try { const { mode, sec } = dec($('#codeIn').value); newSolo(mode, sec, { t: 'code' }); const iss = E.check(sec.map(G)); render(); save(); toast(Object.keys(iss).length ? '題目載入了，但擺法不完全符合規則' : '題目載入了：' + modeName(modeOf())); } catch (e) { toast('看不懂這段代碼，請確認有完整複製'); } return; }
@@ -2432,6 +2448,9 @@ const hostPids = () => E.MODES[HS.mode];
 const target = () => ui.view === 'host' ? HS.layout : S.guess;
 const editable = () => ui.view === 'host' ? HS.phase === 'setup' : !S.over;
 const focusPid = () => ui.focus && !ui.hold && editable() && target()[ui.focus] ? ui.focus : null;
+// a piece the player is sure of, locked in solo play: it cannot be dragged, turned or put back until unlocked
+const isLocked = pid => ui.view === 'solo' && !S.over && !!(S.lock && S.lock[pid]) && !!S.guess[pid];
+const LOCKMSG = '鎖住了，要改先按「解鎖」';
 const GAME = 'space';
 let lastT = 0; // when this record last changed (0 = never touched on this device)
 let freshBoot = false; // nothing was stored on this device when the page opened
@@ -2656,6 +2675,7 @@ function drawBoard() {
     s += askedSVG(S.shots, ui.sel && ui.sel.type === 's' ? S.shots[ui.sel.i] : null);
     s += linesSVG(S.lines || {});
     s += focusMark();
+    s += guessL().filter(g => isLocked(g.pid)).map(lockBadge).join(''); // on top, so a selection or the ring's bar never hides it
     if (ui.sel && ui.sel.type === 's') {
       const sh = S.shots[ui.sel.i];
       if (sh && !isQ(sh)) {
@@ -2721,6 +2741,7 @@ function drawPorts() {
   }).join('');
 }
 const canRotate = pid => E.PIECE[pid].rots === 2;
+function lockBadge(g) { const [x, y] = centroid(g); return `<g class="lockb" transform="translate(${f3(x)} ${f3(y)})"><circle r=".26"/><path d="M-.085 -.02v-.075a.085 .085 0 0 1 .17 0v.075"/><rect x="-.125" y="-.03" width=".25" height=".18" rx=".03"/></g>`; }
 function drawAim() {
   const el = $('#aim'), host = ui.view === 'host';
   const rotBtns = pid => canRotate(pid) ? '<button data-act="rotL" aria-label="旋轉">↺ 轉</button><button data-act="rotR" aria-label="旋轉">↻ 轉</button>' : '';
@@ -2732,7 +2753,8 @@ function drawAim() {
   }
   const fp = focusPid();
   if (fp) {
-    el.innerHTML = `<span class="msg">已選 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：按住可以直接拖到別處${canRotate(fp) ? '，按旋轉切換橫直' : ''}。</span><span class="short">：按住可拖動</span></span><span class="btns">${rotBtns(fp)}<button data-act="move">移動</button><button data-act="unplace">收回</button></span>`;
+    if (isLocked(fp)) { el.innerHTML = `<span class="msg">已鎖定 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：鎖住的位置不能拖動、旋轉或收回，要改先解鎖。</span><span class="short">：位置鎖住了</span></span><span class="btns"><button data-act="lock">解鎖</button></span>`; return; }
+    el.innerHTML = `<span class="msg">已選 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：按住可以直接拖到別處${canRotate(fp) ? '，按旋轉切換橫直' : ''}。</span><span class="short">：按住可拖動</span></span><span class="btns">${rotBtns(fp)}<button data-act="move">移動</button><button data-act="unplace">收回</button>${ui.view === 'solo' ? '<button data-act="lock">鎖定</button>' : ''}</span>`;
     return;
   }
   const sel = ui.sel && (ui.sel.type === 's' ? S.shots[ui.sel.i] : ui.sel.type === 'h' ? HS.shots[ui.sel.i] : null);
@@ -2743,9 +2765,9 @@ function drawAim() {
 
 // ---------- side panels ----------
 function palette(pids, placed) {
-  return `<div class="pal">${pids.map(pid => { const P = E.PIECE[pid], on = ui.hold && ui.hold.pid === pid; return `<button data-act="pal:${pid}" aria-pressed="${on}" class="${placed[pid] ? 'done' : ''}"${editable() ? '' : ' disabled'}>${miniSVG(pid)}<span>${esc(P.n)}</span><small>${P.c ? CN[P.c] : '黑'}・${P.size}${placed[pid] ? '・已放' : ''}</small></button>`; }).join('')}</div>`;
+  return `<div class="pal">${pids.map(pid => { const P = E.PIECE[pid], on = ui.hold && ui.hold.pid === pid; return `<button data-act="pal:${pid}" aria-pressed="${on}" class="${placed[pid] ? 'done' : ''}"${editable() ? '' : ' disabled'}>${miniSVG(pid)}<span>${esc(P.n)}</span><small>${P.c ? CN[P.c] : '黑'}・${P.size}${placed[pid] ? (isLocked(pid) ? '・已鎖' : '・已放') : ''}</small></button>`; }).join('')}</div>`;
 }
-const TOOLHINT = { line: '從一個交叉點按住，拖到另一個交叉點，就會沿著格線或斜線畫一條線；點一下畫好的線可以擦掉。只是你的筆記，不算行動。', ask: '點一格，問那格裡有什麼：只會回答顏色（例如「白色行星」）、黑洞，或什麼都沒有。跟發射雷射一樣算一次行動，問過的格子左上角會留下顏色。', place: '點行星拿起來，再點星圖放下。點盤上的行星可以拿起來移動；大白會自動貼到最近的盤邊，環行星用旋轉鈕切換橫直。', mark: '「×」標確定沒有東西的格子，「?」標可能有東西、但還不確定的格子。先選記號再點格子，按住滑過去可以一次標一整排；點到同一種記號會擦掉。只是你的筆記，不算行動。' };
+const TOOLHINT = { line: '從一個交叉點按住，拖到另一個交叉點，就會沿著格線或斜線畫一條線；點一下畫好的線可以擦掉。只是你的筆記，不算行動。', ask: '點一格，問那格裡有什麼：只會回答顏色（例如「白色行星」）、黑洞，或什麼都沒有。跟發射雷射一樣算一次行動，問過的格子左上角會留下顏色。', place: '點行星拿起來，再點星圖放下。確定的行星選起來按「鎖定」，就不會不小心被拖走。點盤上的行星可以拿起來移動；大白會自動貼到最近的盤邊，環行星用旋轉鈕切換橫直。', mark: '「×」標確定沒有東西的格子，「?」標可能有東西、但還不確定的格子。先選記號再點格子，按住滑過去可以一次標一整排；點到同一種記號會擦掉。只是你的筆記，不算行動。' };
 const mkRow = () => `<div class="row mkrow"><button class="chip" data-act="mk:1" aria-pressed="${ui.mk === 1}">× 確定是空的</button><button class="chip" data-act="mk:2" aria-pressed="${ui.mk === 2}">? 可疑</button><button class="btn" data-act="clearMarks"${Object.keys(S.marks).length ? '' : ' disabled'}>清除標記</button></div>`;
 const lineRow = () => `<div class="row mkrow">${['R', 'Y', 'B', 'W'].map(c => `<button class="chip" data-act="lc:${c}" aria-pressed="${ui.lc === c}"><span class="sw" style="background:${LCOL[c]}"></span>${LNAME[c]}</button>`).join('')}<button class="btn" data-act="clearLines"${Object.keys(S.lines || {}).length ? '' : ' disabled'}>清除線條</button></div>`;
 const quickTools = () => `<div class="qt" role="group" aria-label="工具"><button data-act="tool:place" aria-pressed="${ui.tool === 'place'}">擺放</button><button data-act="mk:1" aria-pressed="${ui.tool === 'mark' && ui.mk === 1}">× 空白</button><button data-act="tool:line" aria-pressed="${ui.tool === 'line'}">畫線</button><button data-act="tool:ask" aria-pressed="${ui.tool === 'ask'}">問格子</button><button data-act="mk:2" aria-pressed="${ui.tool === 'mark' && ui.mk === 2}">? 可疑</button></div>`;
@@ -2811,7 +2833,7 @@ function soloSide() {
   return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>發雷射</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺行星'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
   <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射雷射。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把行星擺上星圖。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
@@ -2893,6 +2915,7 @@ let rotAnchor = null;
 function rotate(k) {
   if (ui.hold) { if (!canRotate(ui.hold.pid)) return; ui.hold.r = (ui.hold.r + 1) % 2; drawGhost(); drawAim(); return; }
   const pid = focusPid(); if (!pid) return;
+  if (isLocked(pid)) return toast(LOCKMSG);
   if (!canRotate(pid)) { toast(pid === 'bigwhite' ? '大白不用轉，拖到哪個盤邊就貼哪邊' : '這顆不用轉'); return; }
   const pl = target()[pid], here = [pid, pl.r, pl.tx, pl.ty].join();
   // keep turning around the same spot, so turning twice puts a nudged ring back where it was
@@ -2917,7 +2940,7 @@ svg.addEventListener('click', ev => {
   const host = ui.view === 'host';
   if (host || ui.tool === 'place') {
     const pid = pieceAt(p, layoutOf(target()));
-    if (pid) pickUp(pid);
+    if (pid) { if (isLocked(pid)) { ui.focus = ui.focus === pid ? null : pid; drawBoard(); drawAim(); } else pickUp(pid); }
     else if (focusPid()) { ui.focus = null; drawBoard(); drawAim(); }
     else if (quarterAt(p)) toast('先在行星區點一顆行星');
     return;
@@ -2951,7 +2974,7 @@ svg.addEventListener('pointerdown', ev => {
   if (startPaint(ev, p) || startLine(ev, p)) return;
   if (ui.hold) drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, lift: ev.pointerType === 'touch', grab: [0, 0] };
   else if (ui.view === 'host' || ui.tool === 'place') {
-    const pid = pieceAt(p, layoutOf(target())); if (!pid) return;
+    const pid = pieceAt(p, layoutOf(target())); if (!pid || isLocked(pid)) return; // a locked piece is only tapped, never dragged
     const pl = target()[pid], c = centroid(E.shape(pid, pl.r, pl.tx, pl.ty));
     drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, lift: false, pid, orig: { ...pl }, grab: [c[0] - p[0], c[1] - p[1]] };
   } else return;
@@ -3098,8 +3121,8 @@ function act(a) {
     return;
   }
   if (k === 'rotL' || k === 'rotR') return rotate(1);
-  if (k === 'move') { const pid = focusPid(); return pid && pickUp(pid); }
-  if (k === 'unplace') { const pid = focusPid(); if (pid) { delete target()[pid]; ui.focus = null; render(); save(); } return; }
+  if (k === 'move') { const pid = focusPid(); if (pid && isLocked(pid)) return toast(LOCKMSG); return pid && pickUp(pid); }
+  if (k === 'unplace') { const pid = focusPid(); if (pid && isLocked(pid)) return toast(LOCKMSG); if (pid) { delete target()[pid]; ui.focus = null; render(); save(); } return; }
   if (k === 'drop') return ui.ptr && placeAt(ui.ptr);
   if (k === 'putback') { ui.hold = null; ui.ptr = null; return render(); }
   if (k === 'sel') { const i = +y; ui.sel = ui.sel && ui.sel.type === x && ui.sel.i === i ? null : { type: x, i }; ui.focus = null; return render(); }
@@ -3111,7 +3134,13 @@ function act(a) {
     else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
   }
-  if (k === 'clearGuess') { S.guess = {}; ui.hold = null; ui.ptr = null; render(); save(); return; }
+  if (k === 'clearGuess') { const keep = {}; let n = 0; for (const p in S.guess) if (isLocked(p)) { keep[p] = S.guess[p]; n++; } S.guess = keep; ui.hold = null; ui.ptr = null; ui.focus = null; render(); save(); if (n) toast(`清空了，鎖住的 ${n} 件留著`); return; }
+  if (k === 'lock') {
+    const pid = focusPid(); if (!pid || ui.view !== 'solo') return;
+    S.lock = S.lock || {};
+    if (S.lock[pid]) { delete S.lock[pid]; toast(`${E.PIECE[pid].n}解鎖了`); } else { S.lock[pid] = true; toast(`${E.PIECE[pid].n}鎖住了，不會被拖走`); }
+    render(); save(); return;
+  }
   if (k === 'newg') { newSolo($('#nsel').value || 'b0'); render(); save(); return; }
   if (k === 'reveal') { S.over = true; ui.hold = null; ui.ptr = null; render(); save(); return; }
   if (k === 'codeGo') { try { const { mode, sec } = dec($('#codeIn').value); newSolo(mode, sec, { t: 'code' }); const iss = E.check(sec.map(G)); render(); save(); toast(Object.keys(iss).length ? '題目載入了，但擺法不完全符合規則' : '題目載入了：' + modeName(S.mode)); } catch (e) { toast('看不懂這段代碼，請確認有完整複製'); } return; }
@@ -3255,6 +3284,9 @@ const hostPids = () => E.MODES[HS.mode];
 const target = () => ui.view === 'host' ? HS.layout : S.guess;
 const editable = () => ui.view === 'host' ? HS.phase === 'setup' : !S.over;
 const focusPid = () => ui.focus && !ui.hold && editable() && target()[ui.focus] ? ui.focus : null;
+// a piece the player is sure of, locked in solo play: it cannot be dragged, turned or put back until unlocked
+const isLocked = pid => ui.view === 'solo' && !S.over && !!(S.lock && S.lock[pid]) && !!S.guess[pid];
+const LOCKMSG = '鎖住了，要改先按「解鎖」';
 const GAME = 'mine';
 let lastT = 0; // when this record last changed (0 = never touched on this device)
 let freshBoot = false; // nothing was stored on this device when the page opened
@@ -3473,6 +3505,7 @@ function drawBoard() {
     s += askedSVG(S.shots, ui.sel && ui.sel.type === 's' ? S.shots[ui.sel.i] : null);
     s += linesSVG(S.lines || {});
     s += focusMark();
+    s += guessL().filter(g => isLocked(g.pid)).map(lockBadge).join(''); // on top, so a selection or the ring's bar never hides it
     if (ui.sel && ui.sel.type === 's') {
       const sh = S.shots[ui.sel.i];
       if (sh && !isQ(sh)) {
@@ -3539,6 +3572,7 @@ function drawPorts() {
   }).join('');
 }
 const canRotate = pid => E.PIECE[pid].rots > 1;
+function lockBadge(g) { const [x, y] = centroid(g); return `<g class="lockb" transform="translate(${f3(x)} ${f3(y)})"><circle r=".26"/><path d="M-.085 -.02v-.075a.085 .085 0 0 1 .17 0v.075"/><rect x="-.125" y="-.03" width=".25" height=".18" rx=".03"/></g>`; }
 function drawAim() {
   const el = $('#aim'), host = ui.view === 'host';
   const rotBtns = pid => canRotate(pid) ? '<button data-act="rotL" aria-label="旋轉">↺ 轉</button><button data-act="rotR" aria-label="旋轉">↻ 轉</button>' : '';
@@ -3550,7 +3584,8 @@ function drawAim() {
   }
   const fp = focusPid();
   if (fp) {
-    el.innerHTML = `<span class="msg">已選 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：按住可以直接拖到別處${canRotate(fp) ? '，用旋轉鈕原地轉' : ''}。</span><span class="short">：按住可拖動</span></span><span class="btns">${rotBtns(fp)}<button data-act="move">移動</button><button data-act="unplace">收回</button></span>`;
+    if (isLocked(fp)) { el.innerHTML = `<span class="msg">已鎖定 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：鎖住的位置不能拖動、旋轉或收回，要改先解鎖。</span><span class="short">：位置鎖住了</span></span><span class="btns"><button data-act="lock">解鎖</button></span>`; return; }
+    el.innerHTML = `<span class="msg">已選 <b>${esc(E.PIECE[fp].n)}</b><span class="long">：按住可以直接拖到別處${canRotate(fp) ? '，用旋轉鈕原地轉' : ''}。</span><span class="short">：按住可拖動</span></span><span class="btns">${rotBtns(fp)}<button data-act="move">移動</button><button data-act="unplace">收回</button>${ui.view === 'solo' ? '<button data-act="lock">鎖定</button>' : ''}</span>`;
     return;
   }
   const sel = ui.sel && (ui.sel.type === 's' ? S.shots[ui.sel.i] : ui.sel.type === 'h' ? HS.shots[ui.sel.i] : null);
@@ -3561,9 +3596,9 @@ function drawAim() {
 
 // ---------- side panels ----------
 function palette(pids, placed) {
-  return `<div class="pal">${pids.map(pid => { const P = E.PIECE[pid], on = ui.hold && ui.hold.pid === pid; return `<button data-act="pal:${pid}" aria-pressed="${on}" class="${placed[pid] ? 'done' : ''}"${editable() ? '' : ' disabled'}>${miniSVG(pid)}<span>${esc(P.n)}</span><small>${kindName(P)}・${P.size}${placed[pid] ? '・已放' : ''}</small></button>`; }).join('')}</div>`;
+  return `<div class="pal">${pids.map(pid => { const P = E.PIECE[pid], on = ui.hold && ui.hold.pid === pid; return `<button data-act="pal:${pid}" aria-pressed="${on}" class="${placed[pid] ? 'done' : ''}"${editable() ? '' : ' disabled'}>${miniSVG(pid)}<span>${esc(P.n)}</span><small>${kindName(P)}・${P.size}${placed[pid] ? (isLocked(pid) ? '・已鎖' : '・已放') : ''}</small></button>`; }).join('')}</div>`;
 }
-const TOOLHINT = { line: '從一個交叉點按住，拖到另一個交叉點，就會沿著格線或斜線畫一條線；點一下畫好的線可以擦掉。只是你的筆記，不算行動。', ask: '點一格，問那格裡有什麼：只會回答顏色（例如「白色寶石」）、透明寶石、訊號被吸收了（黑寶石），或什麼都沒有。跟發射超音波一樣算一次行動，問過的格子左上角會留下記號。', place: '點寶石拿起來，再點礦場放下。放下後用旋轉鈕原地轉；點盤上的寶石可以拿起來移動；滑鼠停在寶石上滾滾輪或按右鍵也能直接轉。', mark: '「×」標確定沒有東西的格子，「?」標可能有東西、但還不確定的格子。先選記號再點格子，按住滑過去可以一次標一整排；點到同一種記號會擦掉。只是你的筆記，不算行動。' };
+const TOOLHINT = { line: '從一個交叉點按住，拖到另一個交叉點，就會沿著格線或斜線畫一條線；點一下畫好的線可以擦掉。只是你的筆記，不算行動。', ask: '點一格，問那格裡有什麼：只會回答顏色（例如「白色寶石」）、透明寶石、訊號被吸收了（黑寶石），或什麼都沒有。跟發射超音波一樣算一次行動，問過的格子左上角會留下記號。', place: '點寶石拿起來，再點礦場放下。確定的寶石選起來按「鎖定」，就不會不小心被拖走。放下後用旋轉鈕原地轉；點盤上的寶石可以拿起來移動；滑鼠停在寶石上滾滾輪或按右鍵也能直接轉。', mark: '「×」標確定沒有東西的格子，「?」標可能有東西、但還不確定的格子。先選記號再點格子，按住滑過去可以一次標一整排；點到同一種記號會擦掉。只是你的筆記，不算行動。' };
 const mkRow = () => `<div class="row mkrow"><button class="chip" data-act="mk:1" aria-pressed="${ui.mk === 1}">× 確定是空的</button><button class="chip" data-act="mk:2" aria-pressed="${ui.mk === 2}">? 可疑</button><button class="btn" data-act="clearMarks"${Object.keys(S.marks).length ? '' : ' disabled'}>清除標記</button></div>`;
 const lineRow = () => `<div class="row mkrow">${['R', 'Y', 'B', 'W'].map(c => `<button class="chip" data-act="lc:${c}" aria-pressed="${ui.lc === c}"><span class="sw" style="background:${LCOL[c]}"></span>${LNAME[c]}</button>`).join('')}<button class="btn" data-act="clearLines"${Object.keys(S.lines || {}).length ? '' : ' disabled'}>清除線條</button></div>`;
 const quickTools = () => `<div class="qt" role="group" aria-label="工具"><button data-act="tool:place" aria-pressed="${ui.tool === 'place'}">擺放</button><button data-act="mk:1" aria-pressed="${ui.tool === 'mark' && ui.mk === 1}">× 空白</button><button data-act="tool:line" aria-pressed="${ui.tool === 'line'}">畫線</button><button data-act="tool:ask" aria-pressed="${ui.tool === 'ask'}">問格子</button><button data-act="mk:2" aria-pressed="${ui.tool === 'mark' && ui.mk === 2}">? 可疑</button></div>`;
@@ -3629,7 +3664,7 @@ function soloSide() {
   return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>次超音波</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺寶石'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
   <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射超音波。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把寶石擺上礦場。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
@@ -3711,6 +3746,7 @@ let rotAnchor = null;
 function rotate(k) {
   if (ui.hold) { const n = E.PIECE[ui.hold.pid].rots; if (n < 2) return; ui.hold.r = (ui.hold.r + k + n) % n; drawGhost(); drawAim(); return; }
   const pid = focusPid(); if (!pid) return;
+  if (isLocked(pid)) return toast(LOCKMSG);
   if (!canRotate(pid)) { toast('這顆轉了形狀也一樣，不用轉'); return; }
   const pl = target()[pid], here = [pid, pl.r, pl.tx, pl.ty].join();
   // keep turning around the same spot, so turning twice puts a nudged ring back where it was
@@ -3735,7 +3771,7 @@ svg.addEventListener('click', ev => {
   const host = ui.view === 'host';
   if (host || ui.tool === 'place') {
     const pid = pieceAt(p, layoutOf(target()));
-    if (pid) pickUp(pid);
+    if (pid) { if (isLocked(pid)) { ui.focus = ui.focus === pid ? null : pid; drawBoard(); drawAim(); } else pickUp(pid); }
     else if (focusPid()) { ui.focus = null; drawBoard(); drawAim(); }
     else if (quarterAt(p)) toast('先在寶石區點一顆寶石');
     return;
@@ -3769,7 +3805,7 @@ svg.addEventListener('pointerdown', ev => {
   if (startPaint(ev, p) || startLine(ev, p)) return;
   if (ui.hold) drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, lift: ev.pointerType === 'touch', grab: [0, 0] };
   else if (ui.view === 'host' || ui.tool === 'place') {
-    const pid = pieceAt(p, layoutOf(target())); if (!pid) return;
+    const pid = pieceAt(p, layoutOf(target())); if (!pid || isLocked(pid)) return; // a locked piece is only tapped, never dragged
     const pl = target()[pid], c = centroid(E.shape(pid, pl.r, pl.tx, pl.ty));
     drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, lift: false, pid, orig: { ...pl }, grab: [c[0] - p[0], c[1] - p[1]] };
   } else return;
@@ -3916,8 +3952,8 @@ function act(a) {
     return;
   }
   if (k === 'rotL' || k === 'rotR') return rotate(k === 'rotL' ? -1 : 1);
-  if (k === 'move') { const pid = focusPid(); return pid && pickUp(pid); }
-  if (k === 'unplace') { const pid = focusPid(); if (pid) { delete target()[pid]; ui.focus = null; render(); save(); } return; }
+  if (k === 'move') { const pid = focusPid(); if (pid && isLocked(pid)) return toast(LOCKMSG); return pid && pickUp(pid); }
+  if (k === 'unplace') { const pid = focusPid(); if (pid && isLocked(pid)) return toast(LOCKMSG); if (pid) { delete target()[pid]; ui.focus = null; render(); save(); } return; }
   if (k === 'drop') return ui.ptr && placeAt(ui.ptr);
   if (k === 'putback') { ui.hold = null; ui.ptr = null; return render(); }
   if (k === 'sel') { const i = +y; ui.sel = ui.sel && ui.sel.type === x && ui.sel.i === i ? null : { type: x, i }; ui.focus = null; return render(); }
@@ -3929,7 +3965,13 @@ function act(a) {
     else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
   }
-  if (k === 'clearGuess') { S.guess = {}; ui.hold = null; ui.ptr = null; render(); save(); return; }
+  if (k === 'clearGuess') { const keep = {}; let n = 0; for (const p in S.guess) if (isLocked(p)) { keep[p] = S.guess[p]; n++; } S.guess = keep; ui.hold = null; ui.ptr = null; ui.focus = null; render(); save(); if (n) toast(`清空了，鎖住的 ${n} 件留著`); return; }
+  if (k === 'lock') {
+    const pid = focusPid(); if (!pid || ui.view !== 'solo') return;
+    S.lock = S.lock || {};
+    if (S.lock[pid]) { delete S.lock[pid]; toast(`${E.PIECE[pid].n}解鎖了`); } else { S.lock[pid] = true; toast(`${E.PIECE[pid].n}鎖住了，不會被拖走`); }
+    render(); save(); return;
+  }
   if (k === 'newg') { newSolo($('#nsel').value || 'm0'); render(); save(); return; }
   if (k === 'reveal') { S.over = true; ui.hold = null; ui.ptr = null; render(); save(); return; }
   if (k === 'codeGo') { try { const { mode, sec } = dec($('#codeIn').value); newSolo(mode, sec, { t: 'code' }); const iss = E.check(sec.map(G)); render(); save(); toast(Object.keys(iss).length ? '題目載入了，但擺法不完全符合規則' : '題目載入了：' + modeName(S.mode)); } catch (e) { toast('看不懂這段代碼，請確認有完整複製'); } return; }
