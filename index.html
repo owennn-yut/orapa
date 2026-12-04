@@ -121,6 +121,18 @@ h1 b{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--acc);
 .log .n{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
+.rfilt{display:grid;gap:8px;margin:8px 0 10px}
+.rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
+.rfilt .seg button[aria-pressed=true]{color:var(--bg)}
+.rcol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.rcol button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.rcol button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.rcol button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.logwrap{max-height:420px;overflow:auto;overscroll-behavior:contain}
+.logwrap .log{max-height:none;overflow:visible}
+.loggrp{margin:10px 0 6px;font-size:14px;font-weight:700}
+.loggrp:first-child{margin-top:0}
+.loggrp.no{color:var(--bad)}.loggrp.ok{color:var(--ok)}
 .v.ok{color:var(--ok)}.v.no{color:var(--bad)}
 .empty{font-size:15px;color:var(--mute);margin:0;padding-left:1.2em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -373,6 +385,18 @@ h1 .dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;backgrou
 .log .n{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
+.rfilt{display:grid;gap:8px;margin:8px 0 10px}
+.rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
+.rfilt .seg button[aria-pressed=true]{color:var(--bg)}
+.rcol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.rcol button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.rcol button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.rcol button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.logwrap{max-height:420px;overflow:auto;overscroll-behavior:contain}
+.logwrap .log{max-height:none;overflow:visible}
+.loggrp{margin:10px 0 6px;font-size:14px;font-weight:700}
+.loggrp:first-child{margin-top:0}
+.loggrp.no{color:var(--bad)}.loggrp.ok{color:var(--ok)}
 .v.ok{color:var(--ok)}.v.no{color:var(--bad)}
 .empty{font-size:15px;color:var(--mute);margin:0;padding-left:1.2em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -631,6 +655,18 @@ h1 .gem{display:inline-block;width:.34em;height:.34em;background:#5fc4d6;transfo
 .log .n{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
+.rfilt{display:grid;gap:8px;margin:8px 0 10px}
+.rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
+.rfilt .seg button[aria-pressed=true]{color:var(--bg)}
+.rcol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.rcol button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.rcol button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.rcol button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.logwrap{max-height:420px;overflow:auto;overscroll-behavior:contain}
+.logwrap .log{max-height:none;overflow:visible}
+.loggrp{margin:10px 0 6px;font-size:14px;font-weight:700}
+.loggrp:first-child{margin-top:0}
+.loggrp.no{color:var(--bad)}.loggrp.ok{color:var(--ok)}
 .v.ok{color:var(--ok)}.v.no{color:var(--bad)}
 .empty{font-size:15px;color:var(--mute);margin:0;padding-left:1.2em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1919,6 +1955,25 @@ const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">�
 function logRow(act, pressed, n, s, v) {
   return `<li><button data-act="${act}" aria-pressed="${pressed}"><span class="n">#${n}</span><span class="f">${esc(shotText(s))}　${clabel(s.c)}</span>${sw(s.c)}${v || '<span></span>'}</button></li>`;
 }
+const colsOf = s => typeof s.exit === 'number' ? s.c || '' : ''; // colours a record shows
+// ---- the record list: mismatches listed apart from matches, filters for fit and colour
+const recSel = i => !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i);
+const recList = list => `<ol class="log">${list.map(o => logRow(`sel:s:${o.i}`, recSel(o.i), o.i + 1, o.s, o.v)).join('')}</ol>`;
+function soloLog(fits) {
+  const all = S.shots.map((s, i) => { const ok = fits ? fits[i] : null; return { s, i, ok, v: fits ? `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>` : '' }; }).reverse();
+  const nNo = all.filter(o => o.ok === false).length, nOk = all.filter(o => o.ok === true).length;
+  const cols = 'RYBW'.split('').filter(c => all.some(o => colsOf(o.s).includes(c)));
+  const rc = cols.includes(ui.rc) ? ui.rc : null, fit = fits ? ui.rf || 'all' : 'all';
+  const shown = all.filter(o => (!rc || colsOf(o.s).includes(rc)) && (fit === 'all' || (fit === 'no' ? o.ok === false : o.ok === true)));
+  const bar = all.length < 2 ? '' : `<div class="rfilt">${fits ? `<div class="seg" role="group" aria-label="依相符篩選">${[['all', `全部 ${all.length}`], ['no', `✗ 不符 ${nNo}`], ['ok', `✓ 相符 ${nOk}`]].map(([k, t]) => `<button data-act="rf:${k}" aria-pressed="${fit === k}">${t}</button>`).join('')}</div>` : ''}${cols.length ? `<div class="rcol" role="group" aria-label="依顏色篩選"><span>含有</span>${cols.map(c => `<button data-act="rc:${c}" aria-pressed="${rc === c}">${sw(c)}${E.COLORS[c][0].replace("色", "")}</button>`).join('')}</div>` : ''}</div>`;
+  let body;
+  if (!shown.length) body = '<p class="empty" style="padding:4px 0">沒有符合篩選的紀錄。</p>';
+  else if (fits && fit === 'all') {
+    const no = shown.filter(o => o.ok === false), ok = shown.filter(o => o.ok === true);
+    body = (no.length ? `<h3 class="loggrp no">✗ 不符 ${no.length} 筆</h3>${recList(no)}` : '') + (ok.length ? `<h3 class="loggrp ok">✓ 相符 ${ok.length} 筆</h3>${recList(ok)}` : '');
+  } else body = recList(shown);
+  return bar + `<div class="logwrap" data-keep="slog">${body}</div>`;
+}
 // the player's own layout against the placement rules (a reminder only: says nothing about the answer)
 function guessIssues() {
   return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -1927,15 +1982,14 @@ const secretLegal = () => !Object.keys(E.check(secretL())).length;
 function soloSide() {
   const gl = guessL(), any = gl.length > 0;
   const bad = any && !S.over ? guessIssues() : [];
-  let okN = 0;
-  const rows = S.shots.map((s, i) => { let v = ''; if (any && !S.over) { const ok = match(E.trace(gl, s.p, s.d), s); okN += ok; v = `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>`; } return logRow(`sel:s:${i}`, !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i), i + 1, s, v); }).reverse();
+  const fits = any && !S.over ? S.shots.map(s => !!match(E.trace(gl, s.p, s.d), s)) : null, okN = fits ? fits.filter(Boolean).length : 0;
   const total = S.shots.length;
   const status = S.over ? (S.won ? `<p class="hint" style="color:var(--ok);font-weight:700">破案！用了 ${S.shots.length} 發雷射。</p>` : '<p class="hint" style="color:var(--bad);font-weight:700">這題沒解出來，答案已經攤在盤上（白色虛線是你的擺法）。</p>') + (S.hidden ? `<p class="hint">這題的 ${S.pids.length} 件：${S.pids.map(p => esc(E.PIECE[p].n)).join('、')}</p>` : '') : '';
   return `<div class="box"><div class="statrow"><div class="stats"><div><b>${S.shots.length}</b>發雷射</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺道具'], ['mark', '標記'], ['line', '畫線']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">${S.hidden ? `這題有 ${S.pids.length} 件道具，是哪 ${S.pids.length} 件要自己推<small class="hint">　已擺 ${Object.keys(S.guess).length} 件</small>` : `這題的 ${S.pids.length} 件道具`}</h2>${palette(palPids(), S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼牌，選方向發射雷射。</li><li>用出口和顏色推理，把這題的道具擺上盤面。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼牌，選方向發射雷射。</li><li>用出口和顏色推理，把這題的道具擺上盤面。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === modeOf() ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="B 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -1945,7 +1999,7 @@ function hostSide() {
     return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2><p class="hint" style="margin-top:0">玩家說「9 R」，你就點 9 再點「R」，答案出現在盤面下方。${HS.mode === 'h5' ? '這局玩家不知道是哪 5 件，別說溜嘴。' : ''}</p>
     <div class="row" style="margin-top:8px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="hPath"${HS.showPath ? ' checked' : ''}> 畫出路徑</label><label class="chip" style="cursor:pointer"><input type="checkbox" id="hHide"${HS.hide ? ' checked' : ''}> 遮住道具</label></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="hEdit">回去修改擺法</button><button class="btn" data-act="hCopy">複製題目代碼</button></div><input id="hCode" class="code" readonly hidden style="margin-top:8px"></div>
-    <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
+    <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log" data-keep="hlog">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
   }
   const L = hostL(), iss = E.check(L), missing = HS.pids.filter(p => !HS.layout[p]);
   const issues = Object.entries(iss).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -1970,7 +2024,11 @@ function render() {
   svg.classList.toggle('edit', editable());
   drawBoard(); drawAim();
   $('#qt').innerHTML = ui.view === 'solo' && !S.over ? quickTools() : '';
+  // a list scrolled on its own keeps its place when the panel is redrawn (a new record or a new filter starts it at the top)
+  const keep = ui.logReset ? [] : [...$('#side').querySelectorAll('[data-keep]')].map(el => [el.dataset.keep, el.scrollTop]);
+  ui.logReset = false;
   $('#side').innerHTML = ui.view === 'host' ? hostSide() : soloSide();
+  for (const [k, t] of keep) { const el = $('#side').querySelector(`[data-keep="${k}"]`); if (el) el.scrollTop = t; }
 }
 
 // ---------- actions ----------
@@ -1978,12 +2036,12 @@ function fire(d) {
   const pi = ui.aim; ui.aim = null;
   if (ui.view === 'host') {
     const r = E.trace(hostL(), pi, d);
-    HS.shots.push({ p: pi, d, exit: r.exit, exitDir: r.exitDir, c: r.colors }); ui.sel = { type: 'h', i: HS.shots.length - 1 };
+    HS.shots.push({ p: pi, d, exit: r.exit, exitDir: r.exitDir, c: r.colors }); ui.sel = { type: 'h', i: HS.shots.length - 1 }; ui.logReset = true;
   } else {
     const dup = S.shots.findIndex(s => s.p === pi && s.d === d);
     if (dup >= 0) { ui.sel = { type: 's', i: dup }; toast(`這發第 #${dup + 1} 筆就打過了，重看不另計次`); render(); return; }
     const r = E.trace(secretL(), pi, d);
-    S.shots.push({ p: pi, d, exit: r.exit, exitDir: r.exitDir, c: r.colors }); ui.sel = { type: 's', i: S.shots.length - 1 };
+    S.shots.push({ p: pi, d, exit: r.exit, exitDir: r.exitDir, c: r.colors }); ui.sel = { type: 's', i: S.shots.length - 1 }; ui.logReset = true;
   }
   render(); save();
 }
@@ -2153,6 +2211,8 @@ function act(a) {
   const [k, x, y] = a.split(':');
   if (k === 'mk') { ui.tool = 'mark'; ui.mk = +x; ui.hold = null; ui.ptr = null; ui.aim = null; ui.focus = null; return render(); }
   if (k === 'lc') { ui.tool = 'line'; ui.lc = x; return render(); }
+  if (k === 'rf') { ui.rf = x; ui.logReset = true; return render(); }
+  if (k === 'rc') { ui.rc = ui.rc === x ? null : x; ui.logReset = true; return render(); }
   if (k === 'clearLines') { S.lines = {}; render(); save(); toast('線條都清掉了'); return; }
   if (k === 'bkCopy') {
     if (!window.ORAPA) return;
@@ -2718,6 +2778,25 @@ const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">�
 function logRow(act, pressed, n, s, v) {
   return `<li><button data-act="${act}" aria-pressed="${pressed}"><span class="n">#${n}</span><span class="f">${esc(shotText(s))}　${resultText(s)}</span>${shotSw(s) || '<span></span>'}${v || '<span></span>'}</button></li>`;
 }
+const colsOf = s => isQ(s) ? (/^[RYBW]+$/.test(s.a || '') ? s.a : '') : typeof s.exit === 'number' ? s.c : ''; // colours a record shows
+// ---- the record list: mismatches listed apart from matches, filters for fit and colour
+const recSel = i => !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i);
+const recList = list => `<ol class="log">${list.map(o => logRow(`sel:s:${o.i}`, recSel(o.i), o.i + 1, o.s, o.v)).join('')}</ol>`;
+function soloLog(fits) {
+  const all = S.shots.map((s, i) => { const ok = fits ? fits[i] : null; return { s, i, ok, v: fits ? `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>` : '' }; }).reverse();
+  const nNo = all.filter(o => o.ok === false).length, nOk = all.filter(o => o.ok === true).length;
+  const cols = 'RYBW'.split('').filter(c => all.some(o => colsOf(o.s).includes(c)));
+  const rc = cols.includes(ui.rc) ? ui.rc : null, fit = fits ? ui.rf || 'all' : 'all';
+  const shown = all.filter(o => (!rc || colsOf(o.s).includes(rc)) && (fit === 'all' || (fit === 'no' ? o.ok === false : o.ok === true)));
+  const bar = all.length < 2 ? '' : `<div class="rfilt">${fits ? `<div class="seg" role="group" aria-label="依相符篩選">${[['all', `全部 ${all.length}`], ['no', `✗ 不符 ${nNo}`], ['ok', `✓ 相符 ${nOk}`]].map(([k, t]) => `<button data-act="rf:${k}" aria-pressed="${fit === k}">${t}</button>`).join('')}</div>` : ''}${cols.length ? `<div class="rcol" role="group" aria-label="依顏色篩選"><span>含有</span>${cols.map(c => `<button data-act="rc:${c}" aria-pressed="${rc === c}">${sw(c)}${E.COLORS[c][0].replace("色", "")}</button>`).join('')}</div>` : ''}</div>`;
+  let body;
+  if (!shown.length) body = '<p class="empty" style="padding:4px 0">沒有符合篩選的紀錄。</p>';
+  else if (fits && fit === 'all') {
+    const no = shown.filter(o => o.ok === false), ok = shown.filter(o => o.ok === true);
+    body = (no.length ? `<h3 class="loggrp no">✗ 不符 ${no.length} 筆</h3>${recList(no)}` : '') + (ok.length ? `<h3 class="loggrp ok">✓ 相符 ${ok.length} 筆</h3>${recList(ok)}` : '');
+  } else body = recList(shown);
+  return bar + `<div class="logwrap" data-keep="slog">${body}</div>`;
+}
 // the player's own layout against the placement rules (a reminder only: says nothing about the answer)
 function guessIssues() {
   return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -2726,15 +2805,14 @@ const secretLegal = () => !Object.keys(E.check(secretL())).length;
 function soloSide() {
   const gl = guessL(), any = gl.length > 0;
   const bad = any && !S.over ? guessIssues() : [];
-  let okN = 0;
-  const rows = S.shots.map((s, i) => { let v = ''; if (any && !S.over) { const ok = verdict(gl, s); okN += ok; v = `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>`; } return logRow(`sel:s:${i}`, !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i), i + 1, s, v); }).reverse();
+  const fits = any && !S.over ? S.shots.map(s => !!verdict(gl, s)) : null, okN = fits ? fits.filter(Boolean).length : 0;
   const total = S.shots.length, nQ = S.shots.filter(isQ).length, nL = total - nQ;
   const status = S.over ? (S.won ? `<p class="hint" style="color:var(--ok);font-weight:700">${nQ ? `破案！共 ${total} 次行動：雷射 ${nL} 發、問格子 ${nQ} 次。` : `破案！用了 ${nL} 發雷射。`}</p>` : '<p class="hint" style="color:var(--bad);font-weight:700">這題沒解出來，答案已經攤在星圖上（白色虛線是你的擺法）。</p>') : '';
   return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>發雷射</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺行星'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼發射雷射。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把行星擺上星圖。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射雷射。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把行星擺上星圖。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -2744,7 +2822,7 @@ function hostSide() {
     return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2><p class="hint" style="margin-top:0">玩家說「從 M 發射」，你就點 M；問「4E 那格有什麼」，就直接點那一格。答案出現在星圖下方。</p>
     <div class="row" style="margin-top:8px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="hPath"${HS.showPath ? ' checked' : ''}> 畫出路徑</label><label class="chip" style="cursor:pointer"><input type="checkbox" id="hHide"${HS.hide ? ' checked' : ''}> 遮住行星</label></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="hEdit">回去修改擺法</button><button class="btn" data-act="hCopy">複製題目代碼</button></div><input id="hCode" class="code" readonly hidden style="margin-top:8px"></div>
-    <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
+    <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log" data-keep="hlog">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
   }
   const pids = hostPids(), L = hostL(), iss = E.check(L), missing = pids.filter(p => !HS.layout[p]);
   const issues = Object.entries(iss).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -2765,7 +2843,11 @@ function render() {
   svg.classList.toggle('ask', (ui.view === 'solo' && ui.tool === 'ask' && !S.over) || (ui.view === 'host' && HS.phase === 'live'));
   drawBoard(); drawAim();
   $('#qt').innerHTML = ui.view === 'solo' && !S.over ? quickTools() : '';
+  // a list scrolled on its own keeps its place when the panel is redrawn (a new record or a new filter starts it at the top)
+  const keep = ui.logReset ? [] : [...$('#side').querySelectorAll('[data-keep]')].map(el => [el.dataset.keep, el.scrollTop]);
+  ui.logReset = false;
   $('#side').innerHTML = ui.view === 'host' ? hostSide() : soloSide();
+  for (const [k, t] of keep) { const el = $('#side').querySelector(`[data-keep="${k}"]`); if (el) el.scrollTop = t; }
 }
 
 // ---------- actions ----------
@@ -2773,24 +2855,24 @@ function fire(pi) {
   if (ui.view === 'host') {
     if (HS.phase !== 'live') { toast('擺好之後按「開始出題」，才能回答雷射'); return; }
     const r = E.trace(hostL(), pi);
-    HS.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 'h', i: HS.shots.length - 1 };
+    HS.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 'h', i: HS.shots.length - 1 }; ui.logReset = true;
   } else {
     if (S.over) { toast('這題已結束，點紀錄可以看真正的路徑'); return; }
     const dup = S.shots.findIndex(s => s.p === pi);
     if (dup >= 0) { ui.sel = { type: 's', i: dup }; toast(`從 ${LBL(pi)} 第 #${dup + 1} 筆就打過了，重看不另計次`); ui.focus = null; render(); return; }
     const r = E.trace(secretL(), pi);
-    S.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 's', i: S.shots.length - 1 };
+    S.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 's', i: S.shots.length - 1 }; ui.logReset = true;
   }
   ui.focus = null; render(); save();
 }
 function ask(x, y) {
   if (ui.view === 'host') {
-    HS.shots.push({ q: [x, y], a: cellAnswer(hostL(), x, y) }); ui.sel = { type: 'h', i: HS.shots.length - 1 };
+    HS.shots.push({ q: [x, y], a: cellAnswer(hostL(), x, y) }); ui.sel = { type: 'h', i: HS.shots.length - 1 }; ui.logReset = true;
   } else {
     if (S.over) { toast('這題已結束，答案已經攤在星圖上'); return; }
     const dup = S.shots.findIndex(s => isQ(s) && s.q[0] === x && s.q[1] === y);
     if (dup >= 0) { ui.sel = { type: 's', i: dup }; toast(`${cellName(x, y)} 格第 #${dup + 1} 筆就問過了，重看不另計次`); ui.focus = null; render(); return; }
-    S.shots.push({ q: [x, y], a: cellAnswer(secretL(), x, y) }); ui.sel = { type: 's', i: S.shots.length - 1 };
+    S.shots.push({ q: [x, y], a: cellAnswer(secretL(), x, y) }); ui.sel = { type: 's', i: S.shots.length - 1 }; ui.logReset = true;
   }
   ui.focus = null; render(); save();
 }
@@ -2956,6 +3038,8 @@ function act(a) {
   const [k, x, y] = a.split(':');
   if (k === 'mk') { ui.tool = 'mark'; ui.mk = +x; ui.hold = null; ui.ptr = null; ui.sel = null; ui.focus = null; return render(); }
   if (k === 'lc') { ui.tool = 'line'; ui.lc = x; return render(); }
+  if (k === 'rf') { ui.rf = x; ui.logReset = true; return render(); }
+  if (k === 'rc') { ui.rc = ui.rc === x ? null : x; ui.logReset = true; return render(); }
   if (k === 'clearLines') { S.lines = {}; render(); save(); toast('線條都清掉了'); return; }
   if (k === 'bkCopy') {
     if (!window.ORAPA) return;
@@ -3512,6 +3596,25 @@ const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">�
 function logRow(act, pressed, n, s, v) {
   return `<li><button data-act="${act}" aria-pressed="${pressed}"><span class="n">#${n}</span><span class="f">${esc(shotText(s))}　${resultText(s)}</span>${shotSw(s) || '<span></span>'}${v || '<span></span>'}</button></li>`;
 }
+const colsOf = s => isQ(s) ? (/^[RYBW]+$/.test(s.a || '') ? s.a : '') : typeof s.exit === 'number' ? s.c : ''; // colours a record shows
+// ---- the record list: mismatches listed apart from matches, filters for fit and colour
+const recSel = i => !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i);
+const recList = list => `<ol class="log">${list.map(o => logRow(`sel:s:${o.i}`, recSel(o.i), o.i + 1, o.s, o.v)).join('')}</ol>`;
+function soloLog(fits) {
+  const all = S.shots.map((s, i) => { const ok = fits ? fits[i] : null; return { s, i, ok, v: fits ? `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>` : '' }; }).reverse();
+  const nNo = all.filter(o => o.ok === false).length, nOk = all.filter(o => o.ok === true).length;
+  const cols = 'RYBW'.split('').filter(c => all.some(o => colsOf(o.s).includes(c)));
+  const rc = cols.includes(ui.rc) ? ui.rc : null, fit = fits ? ui.rf || 'all' : 'all';
+  const shown = all.filter(o => (!rc || colsOf(o.s).includes(rc)) && (fit === 'all' || (fit === 'no' ? o.ok === false : o.ok === true)));
+  const bar = all.length < 2 ? '' : `<div class="rfilt">${fits ? `<div class="seg" role="group" aria-label="依相符篩選">${[['all', `全部 ${all.length}`], ['no', `✗ 不符 ${nNo}`], ['ok', `✓ 相符 ${nOk}`]].map(([k, t]) => `<button data-act="rf:${k}" aria-pressed="${fit === k}">${t}</button>`).join('')}</div>` : ''}${cols.length ? `<div class="rcol" role="group" aria-label="依顏色篩選"><span>含有</span>${cols.map(c => `<button data-act="rc:${c}" aria-pressed="${rc === c}">${sw(c)}${E.COLORS[c][0].replace("色", "")}</button>`).join('')}</div>` : ''}</div>`;
+  let body;
+  if (!shown.length) body = '<p class="empty" style="padding:4px 0">沒有符合篩選的紀錄。</p>';
+  else if (fits && fit === 'all') {
+    const no = shown.filter(o => o.ok === false), ok = shown.filter(o => o.ok === true);
+    body = (no.length ? `<h3 class="loggrp no">✗ 不符 ${no.length} 筆</h3>${recList(no)}` : '') + (ok.length ? `<h3 class="loggrp ok">✓ 相符 ${ok.length} 筆</h3>${recList(ok)}` : '');
+  } else body = recList(shown);
+  return bar + `<div class="logwrap" data-keep="slog">${body}</div>`;
+}
 // the player's own layout against the placement rules (a reminder only: says nothing about the answer)
 function guessIssues() {
   return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -3520,15 +3623,14 @@ const secretLegal = () => !Object.keys(E.check(secretL())).length;
 function soloSide() {
   const gl = guessL(), any = gl.length > 0;
   const bad = any && !S.over ? guessIssues() : [];
-  let okN = 0;
-  const rows = S.shots.map((s, i) => { let v = ''; if (any && !S.over) { const ok = verdict(gl, s); okN += ok; v = `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>`; } return logRow(`sel:s:${i}`, !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i), i + 1, s, v); }).reverse();
+  const fits = any && !S.over ? S.shots.map(s => !!verdict(gl, s)) : null, okN = fits ? fits.filter(Boolean).length : 0;
   const total = S.shots.length, nQ = S.shots.filter(isQ).length, nL = total - nQ;
   const status = S.over ? (S.won ? `<p class="hint" style="color:var(--ok);font-weight:700">${nQ ? `破案！共 ${total} 次行動：超音波 ${nL} 次、問格子 ${nQ} 次。` : `破案！用了 ${nL} 次超音波。`}</p>` : '<p class="hint" style="color:var(--bad);font-weight:700">這題沒解出來，答案已經攤在礦場上（白色虛線是你的擺法）。</p>') : '';
   return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>次超音波</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺寶石'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼發射超音波。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把寶石擺上礦場。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射超音波。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把寶石擺上礦場。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -3538,7 +3640,7 @@ function hostSide() {
     return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2><p class="hint" style="margin-top:0">玩家說「從 M 發射」，你就點 M；問「4E 那格有什麼」，就直接點那一格。答案出現在礦場下方。</p>
     <div class="row" style="margin-top:8px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="hPath"${HS.showPath ? ' checked' : ''}> 畫出路徑</label><label class="chip" style="cursor:pointer"><input type="checkbox" id="hHide"${HS.hide ? ' checked' : ''}> 遮住寶石</label></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="hEdit">回去修改擺法</button><button class="btn" data-act="hCopy">複製題目代碼</button></div><input id="hCode" class="code" readonly hidden style="margin-top:8px"></div>
-    <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
+    <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log" data-keep="hlog">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
   }
   const pids = hostPids(), L = hostL(), iss = E.check(L), missing = pids.filter(p => !HS.layout[p]);
   const issues = Object.entries(iss).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -3559,7 +3661,11 @@ function render() {
   svg.classList.toggle('ask', (ui.view === 'solo' && ui.tool === 'ask' && !S.over) || (ui.view === 'host' && HS.phase === 'live'));
   drawBoard(); drawAim();
   $('#qt').innerHTML = ui.view === 'solo' && !S.over ? quickTools() : '';
+  // a list scrolled on its own keeps its place when the panel is redrawn (a new record or a new filter starts it at the top)
+  const keep = ui.logReset ? [] : [...$('#side').querySelectorAll('[data-keep]')].map(el => [el.dataset.keep, el.scrollTop]);
+  ui.logReset = false;
   $('#side').innerHTML = ui.view === 'host' ? hostSide() : soloSide();
+  for (const [k, t] of keep) { const el = $('#side').querySelector(`[data-keep="${k}"]`); if (el) el.scrollTop = t; }
 }
 
 // ---------- actions ----------
@@ -3567,24 +3673,24 @@ function fire(pi) {
   if (ui.view === 'host') {
     if (HS.phase !== 'live') { toast('擺好之後按「開始出題」，才能回答超音波'); return; }
     const r = E.trace(hostL(), pi);
-    HS.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 'h', i: HS.shots.length - 1 };
+    HS.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 'h', i: HS.shots.length - 1 }; ui.logReset = true;
   } else {
     if (S.over) { toast('這題已結束，點紀錄可以看真正的路徑'); return; }
     const dup = S.shots.findIndex(s => s.p === pi);
     if (dup >= 0) { ui.sel = { type: 's', i: dup }; toast(`從 ${LBL(pi)} 第 #${dup + 1} 筆就打過了，重看不另計次`); ui.focus = null; render(); return; }
     const r = E.trace(secretL(), pi);
-    S.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 's', i: S.shots.length - 1 };
+    S.shots.push({ p: pi, exit: r.exit, c: r.colors }); ui.sel = { type: 's', i: S.shots.length - 1 }; ui.logReset = true;
   }
   ui.focus = null; render(); save();
 }
 function ask(x, y) {
   if (ui.view === 'host') {
-    HS.shots.push({ q: [x, y], a: cellAnswer(hostL(), x, y) }); ui.sel = { type: 'h', i: HS.shots.length - 1 };
+    HS.shots.push({ q: [x, y], a: cellAnswer(hostL(), x, y) }); ui.sel = { type: 'h', i: HS.shots.length - 1 }; ui.logReset = true;
   } else {
     if (S.over) { toast('這題已結束，答案已經攤在礦場上'); return; }
     const dup = S.shots.findIndex(s => isQ(s) && s.q[0] === x && s.q[1] === y);
     if (dup >= 0) { ui.sel = { type: 's', i: dup }; toast(`${cellName(x, y)} 格第 #${dup + 1} 筆就問過了，重看不另計次`); ui.focus = null; render(); return; }
-    S.shots.push({ q: [x, y], a: cellAnswer(secretL(), x, y) }); ui.sel = { type: 's', i: S.shots.length - 1 };
+    S.shots.push({ q: [x, y], a: cellAnswer(secretL(), x, y) }); ui.sel = { type: 's', i: S.shots.length - 1 }; ui.logReset = true;
   }
   ui.focus = null; render(); save();
 }
@@ -3750,6 +3856,8 @@ function act(a) {
   const [k, x, y] = a.split(':');
   if (k === 'mk') { ui.tool = 'mark'; ui.mk = +x; ui.hold = null; ui.ptr = null; ui.sel = null; ui.focus = null; return render(); }
   if (k === 'lc') { ui.tool = 'line'; ui.lc = x; return render(); }
+  if (k === 'rf') { ui.rf = x; ui.logReset = true; return render(); }
+  if (k === 'rc') { ui.rc = ui.rc === x ? null : x; ui.logReset = true; return render(); }
   if (k === 'clearLines') { S.lines = {}; render(); save(); toast('線條都清掉了'); return; }
   if (k === 'bkCopy') {
     if (!window.ORAPA) return;
