@@ -1919,8 +1919,14 @@ const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">�
 function logRow(act, pressed, n, s, v) {
   return `<li><button data-act="${act}" aria-pressed="${pressed}"><span class="n">#${n}</span><span class="f">${esc(shotText(s))}　${clabel(s.c)}</span>${sw(s.c)}${v || '<span></span>'}</button></li>`;
 }
+// the player's own layout against the placement rules (a reminder only: says nothing about the answer)
+function guessIssues() {
+  return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
+}
+const secretLegal = () => !Object.keys(E.check(secretL())).length;
 function soloSide() {
   const gl = guessL(), any = gl.length > 0;
+  const bad = any && !S.over ? guessIssues() : [];
   let okN = 0;
   const rows = S.shots.map((s, i) => { let v = ''; if (any && !S.over) { const ok = match(E.trace(gl, s.p, s.d), s); okN += ok; v = `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>`; } return logRow(`sel:s:${i}`, !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i), i + 1, s, v); }).reverse();
   const total = S.shots.length;
@@ -1929,7 +1935,7 @@ function soloSide() {
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺道具'], ['mark', '標記'], ['line', '畫線']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">${S.hidden ? `這題有 ${S.pids.length} 件道具，是哪 ${S.pids.length} 件要自己推<small class="hint">　已擺 ${Object.keys(S.guess).length} 件</small>` : `這題的 ${S.pids.length} 件道具`}</h2>${palette(palPids(), S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符</small>` : ''}</h2>${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼牌，選方向發射雷射。</li><li>用出口和顏色推理，把這題的道具擺上盤面。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼牌，選方向發射雷射。</li><li>用出口和顏色推理，把這題的道具擺上盤面。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === modeOf() ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="B 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -2216,6 +2222,7 @@ function act(a) {
     const placed = Object.keys(S.guess).length;
     if (S.hidden) { if (placed !== S.pids.length) return toast(`要擺剛好 ${S.pids.length} 件，目前擺了 ${placed} 件`); }
     else { const miss = S.pids.filter(p => !S.guess[p]); if (miss.length) return toast(`還有 ${miss.length} 件沒放：${miss.map(p => E.PIECE[p].n).join('、')}`); }
+    if (guessIssues().length && secretLegal()) return toast('你的擺法不合規則，照「紀錄」裡的提醒修正後再提交（這次不扣答題機會）');
     const ok = placed === S.pids.length && S.secret.every(s => { const g = S.guess[s.pid]; return g && E.canon(E.shape(s.pid, g.r, g.ta, g.tb)) === E.canon(G(s)); });
     if (ok) { S.over = true; S.won = true; ui.hold = null; toast('破案！'); }
     else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
@@ -2711,8 +2718,14 @@ const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">�
 function logRow(act, pressed, n, s, v) {
   return `<li><button data-act="${act}" aria-pressed="${pressed}"><span class="n">#${n}</span><span class="f">${esc(shotText(s))}　${resultText(s)}</span>${shotSw(s) || '<span></span>'}${v || '<span></span>'}</button></li>`;
 }
+// the player's own layout against the placement rules (a reminder only: says nothing about the answer)
+function guessIssues() {
+  return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
+}
+const secretLegal = () => !Object.keys(E.check(secretL())).length;
 function soloSide() {
   const gl = guessL(), any = gl.length > 0;
+  const bad = any && !S.over ? guessIssues() : [];
   let okN = 0;
   const rows = S.shots.map((s, i) => { let v = ''; if (any && !S.over) { const ok = verdict(gl, s); okN += ok; v = `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>`; } return logRow(`sel:s:${i}`, !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i), i + 1, s, v); }).reverse();
   const total = S.shots.length, nQ = S.shots.filter(isQ).length, nL = total - nQ;
@@ -2721,7 +2734,7 @@ function soloSide() {
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺行星'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符</small>` : ''}</h2>${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼發射雷射。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把行星擺上星圖。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼發射雷射。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把行星擺上星圖。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -3009,6 +3022,7 @@ function act(a) {
   if (k === 'submit') {
     const miss = S.pids.filter(p => !S.guess[p]);
     if (miss.length) return toast(`還有 ${miss.length} 件沒放：${miss.map(p => E.PIECE[p].n).join('、')}`);
+    if (guessIssues().length && secretLegal()) return toast('你的擺法不合規則，照「紀錄」裡的提醒修正後再提交（這次不扣答題機會）');
     if (E.sameLayout(guessL(), secretL())) { S.over = true; S.won = true; ui.hold = null; toast('破案！'); }
     else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
@@ -3498,8 +3512,14 @@ const keepWarn = () => isIOS && cloudState() === 'off' ? '<p class="hint warn">�
 function logRow(act, pressed, n, s, v) {
   return `<li><button data-act="${act}" aria-pressed="${pressed}"><span class="n">#${n}</span><span class="f">${esc(shotText(s))}　${resultText(s)}</span>${shotSw(s) || '<span></span>'}${v || '<span></span>'}</button></li>`;
 }
+// the player's own layout against the placement rules (a reminder only: says nothing about the answer)
+function guessIssues() {
+  return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
+}
+const secretLegal = () => !Object.keys(E.check(secretL())).length;
 function soloSide() {
   const gl = guessL(), any = gl.length > 0;
+  const bad = any && !S.over ? guessIssues() : [];
   let okN = 0;
   const rows = S.shots.map((s, i) => { let v = ''; if (any && !S.over) { const ok = verdict(gl, s); okN += ok; v = `<span class="v ${ok ? 'ok' : 'no'}">${ok ? '✓ 相符' : '✗ 不符'}</span>`; } return logRow(`sel:s:${i}`, !!(ui.sel && ui.sel.type === 's' && ui.sel.i === i), i + 1, s, v); }).reverse();
   const total = S.shots.length, nQ = S.shots.filter(isQ).length, nL = total - nQ;
@@ -3508,7 +3528,7 @@ function soloSide() {
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺寶石'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !any ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符</small>` : ''}</h2>${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼發射超音波。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把寶石擺上礦場。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? `<ol class="log">${rows.join('')}</ol>` : '<ol class="empty"><li>點盤邊號碼發射超音波。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把寶石擺上礦場。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -3796,6 +3816,7 @@ function act(a) {
   if (k === 'submit') {
     const miss = S.pids.filter(p => !S.guess[p]);
     if (miss.length) return toast(`還有 ${miss.length} 件沒放：${miss.map(p => E.PIECE[p].n).join('、')}`);
+    if (guessIssues().length && secretLegal()) return toast('你的擺法不合規則，照「紀錄」裡的提醒修正後再提交（這次不扣答題機會）');
     if (E.sameLayout(guessL(), secretL())) { S.over = true; S.won = true; ui.hold = null; toast('破案！'); }
     else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
