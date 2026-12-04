@@ -124,6 +124,16 @@ h1 b{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--acc);
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
 .lockb{pointer-events:none}.lockb circle{fill:#121316;stroke:#fff;stroke-width:.04}.lockb path{fill:none;stroke:#fff;stroke-width:.045}.lockb rect{fill:#fff}
+.timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.timer .tm{font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.6ch}
+.timer .tm.on{color:var(--acc)}
+.timer .btn{min-height:40px}
+.aimrow{display:flex;align-items:flex-start;gap:8px}
+.aimrow .aim{flex:1 1 auto;min-width:0}
+.tpill{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-top:9px;padding:0 11px;border-radius:999px;border:2px solid #f1efe9;background:transparent;color:#f1efe9;font:700 17px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.tpill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tpill[hidden]{display:none}
+.tpill:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rfilt{display:grid;gap:8px;margin:8px 0 10px}
 .rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
 .rfilt .seg button[aria-pressed=true]{color:var(--bg)}
@@ -253,7 +263,7 @@ h1{font-size:30px}
 <div id="play" class="main">
   <div class="boardcard">
     <svg id="board" role="img" aria-label="三角形盤面，周圍 28 個入口號碼牌"></svg>
-    <div class="aim" id="aim" aria-live="polite"></div>
+    <div class="aimrow"><div class="aim" id="aim" aria-live="polite"></div><button type="button" id="tpill" class="tpill" hidden></button></div>
     <div id="qt"></div>
   </div>
   <div class="side" id="side"></div>
@@ -393,6 +403,16 @@ h1 .dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;backgrou
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
 .lockb{pointer-events:none}.lockb circle{fill:#121316;stroke:#fff;stroke-width:.04}.lockb path{fill:none;stroke:#fff;stroke-width:.045}.lockb rect{fill:#fff}
+.timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.timer .tm{font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.6ch}
+.timer .tm.on{color:var(--acc)}
+.timer .btn{min-height:40px}
+.aimrow{display:flex;align-items:flex-start;gap:8px}
+.aimrow .aim{flex:1 1 auto;min-width:0}
+.tpill{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-top:9px;padding:0 11px;border-radius:999px;border:2px solid #f1efe9;background:transparent;color:#f1efe9;font:700 17px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.tpill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tpill[hidden]{display:none}
+.tpill:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rfilt{display:grid;gap:8px;margin:8px 0 10px}
 .rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
 .rfilt .seg button[aria-pressed=true]{color:var(--bg)}
@@ -522,7 +542,7 @@ h1{font-size:30px}
 <div id="play" class="main">
   <div class="boardcard">
     <svg id="board" role="img" aria-label="11×7 星圖，周圍 36 個發射點"></svg>
-    <div class="aim" id="aim" aria-live="polite"></div>
+    <div class="aimrow"><div class="aim" id="aim" aria-live="polite"></div><button type="button" id="tpill" class="tpill" hidden></button></div>
     <div id="qt"></div>
   </div>
   <div class="side" id="side"></div>
@@ -668,6 +688,16 @@ h1 .gem{display:inline-block;width:.34em;height:.34em;background:#5fc4d6;transfo
 .log .f{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:17px;font-weight:600;line-height:1.3}
 .log .v{font-size:13px;font-weight:700;white-space:nowrap}
 .lockb{pointer-events:none}.lockb circle{fill:#121316;stroke:#fff;stroke-width:.04}.lockb path{fill:none;stroke:#fff;stroke-width:.045}.lockb rect{fill:#fff}
+.timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.timer .tm{font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.6ch}
+.timer .tm.on{color:var(--acc)}
+.timer .btn{min-height:40px}
+.aimrow{display:flex;align-items:flex-start;gap:8px}
+.aimrow .aim{flex:1 1 auto;min-width:0}
+.tpill{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-top:9px;padding:0 11px;border-radius:999px;border:2px solid #f1efe9;background:transparent;color:#f1efe9;font:700 17px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.tpill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tpill[hidden]{display:none}
+.tpill:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rfilt{display:grid;gap:8px;margin:8px 0 10px}
 .rfilt .seg button{min-height:40px;font-size:14px;color:var(--ink)}
 .rfilt .seg button[aria-pressed=true]{color:var(--bg)}
@@ -797,7 +827,7 @@ h1{font-size:30px}
 <div id="play" class="main">
   <div class="boardcard">
     <svg id="board" role="img" aria-label="10×8 礦場，周圍 36 個發射點"></svg>
-    <div class="aim" id="aim" aria-live="polite"></div>
+    <div class="aimrow"><div class="aim" id="aim" aria-live="polite"></div><button type="button" id="tpill" class="tpill" hidden></button></div>
     <div id="qt"></div>
   </div>
   <div class="side" id="side"></div>
@@ -1996,6 +2026,34 @@ function soloLog(fits) {
   } else body = recList(shown);
   return bar + `<div class="logwrap" data-keep="slog">${body}</div>`;
 }
+// ---- stopwatch: the player starts and pauses it; it goes by the clock, so it keeps counting while the page is closed
+const tmr = () => { const st = ui.view === 'host' ? HS : S; return st.timer || (st.timer = { acc: 0, run: null }); };
+const tmMs = t => t.acc + (t.run ? Date.now() - t.run : 0);
+const fmtT = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const CLOCK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="9.2" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9.2V6.3M6.3 1.6h3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function tmStop() { const t = S.timer; if (t && t.run) { t.acc += Date.now() - t.run; t.run = null; } }
+function timerBox() {
+  const t = tmr(), on = !!t.run, ms = tmMs(t);
+  return `<div class="timer">${CLOCK}<span class="tm${on ? ' on' : ''}" data-tm>${fmtT(ms)}</span><button class="btn" data-act="tmGo">${on ? '暫停' : ms ? '繼續' : '開始計時'}</button>${ms && !on ? '<button class="btn" data-act="tmZero">歸零</button>' : ''}</div>`;
+}
+const timeLine = () => S.timer && S.timer.acc >= 1000 ? `<p class="hint" style="margin-top:4px">用時 <b>${fmtT(S.timer.acc)}</b></p>` : '';
+// the small clock beside the board, so a running stopwatch stays in sight; tap it to pause or go on
+function tmShow() {
+  const pill = $('#tpill'); if (!pill) return;
+  const live = ui.view === 'host' ? HS.phase === 'live' : ui.view === 'solo' && !S.over, t = tmr(), ms = tmMs(t);
+  pill.hidden = !(live && (t.run || ms >= 1000));
+  if (pill.hidden) return;
+  pill.classList.toggle('on', !!t.run);
+  pill.innerHTML = `${CLOCK}<span data-tm>${fmtT(ms)}</span>`;
+  pill.setAttribute('aria-label', `${t.run ? '暫停計時' : '繼續計時'}，目前 ${fmtT(ms)}`);
+}
+let tmTick = null;
+function tmSync() { // one ticking clock, only while the stopwatch on screen runs
+  tmShow();
+  const run = !!tmr().run;
+  if (run && !tmTick) tmTick = setInterval(() => { if (!tmr().run) { clearInterval(tmTick); tmTick = null; return; } const v = fmtT(tmMs(tmr())); $('#play').getRootNode().querySelectorAll('[data-tm]').forEach(el => { el.textContent = v; }); }, 1000);
+  if (!run && tmTick) { clearInterval(tmTick); tmTick = null; }
+}
 // the player's own layout against the placement rules (a reminder only: says nothing about the answer)
 function guessIssues() {
   return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -2007,7 +2065,7 @@ function soloSide() {
   const fits = any && !S.over ? S.shots.map(s => !!match(E.trace(gl, s.p, s.d), s)) : null, okN = fits ? fits.filter(Boolean).length : 0;
   const total = S.shots.length;
   const status = S.over ? (S.won ? `<p class="hint" style="color:var(--ok);font-weight:700">破案！用了 ${S.shots.length} 發雷射。</p>` : '<p class="hint" style="color:var(--bad);font-weight:700">這題沒解出來，答案已經攤在盤上（白色虛線是你的擺法）。</p>') + (S.hidden ? `<p class="hint">這題的 ${S.pids.length} 件：${S.pids.map(p => esc(E.PIECE[p].n)).join('、')}</p>` : '') : '';
-  return `<div class="box"><div class="statrow"><div class="stats"><div><b>${S.shots.length}</b>發雷射</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
+  return `<div class="box"><div class="statrow"><div class="stats"><div><b>${S.shots.length}</b>發雷射</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${S.over ? '' : timerBox()}${curFav()}${keepWarn()}${status}${S.over ? timeLine() : ''}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺道具'], ['mark', '標記'], ['line', '畫線']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">${S.hidden ? `這題有 ${S.pids.length} 件道具，是哪 ${S.pids.length} 件要自己推<small class="hint">　已擺 ${Object.keys(S.guess).length} 件</small>` : `這題的 ${S.pids.length} 件道具`}</h2>${palette(palPids(), S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
@@ -2018,7 +2076,7 @@ function soloSide() {
 function hostSide() {
   if (HS.phase === 'live') {
     const rows = HS.shots.map((s, i) => logRow(`sel:h:${i}`, !!(ui.sel && ui.sel.type === 'h' && ui.sel.i === i), i + 1, s, '')).reverse().join('');
-    return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2><p class="hint" style="margin-top:0">玩家說「9 R」，你就點 9 再點「R」，答案出現在盤面下方。${HS.mode === 'h5' ? '這局玩家不知道是哪 5 件，別說溜嘴。' : ''}</p>
+    return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2>${timerBox()}<p class="hint" style="margin-top:0">玩家說「9 R」，你就點 9 再點「R」，答案出現在盤面下方。${HS.mode === 'h5' ? '這局玩家不知道是哪 5 件，別說溜嘴。' : ''}</p>
     <div class="row" style="margin-top:8px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="hPath"${HS.showPath ? ' checked' : ''}> 畫出路徑</label><label class="chip" style="cursor:pointer"><input type="checkbox" id="hHide"${HS.hide ? ' checked' : ''}> 遮住道具</label></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="hEdit">回去修改擺法</button><button class="btn" data-act="hCopy">複製題目代碼</button></div><input id="hCode" class="code" readonly hidden style="margin-top:8px"></div>
     <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log" data-keep="hlog">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
@@ -2051,6 +2109,7 @@ function render() {
   ui.logReset = false;
   $('#side').innerHTML = ui.view === 'host' ? hostSide() : soloSide();
   for (const [k, t] of keep) { const el = $('#side').querySelector(`[data-keep="${k}"]`); if (el) el.scrollTop = t; }
+  tmSync();
 }
 
 // ---------- actions ----------
@@ -2236,6 +2295,8 @@ function act(a) {
   if (k === 'lc') { ui.tool = 'line'; ui.lc = x; return render(); }
   if (k === 'rf') { ui.rf = x; ui.logReset = true; return render(); }
   if (k === 'rc') { ui.rc = ui.rc === x ? null : x; ui.logReset = true; return render(); }
+  if (k === 'tmGo') { const t = tmr(); if (t.run) { t.acc += Date.now() - t.run; t.run = null; } else t.run = Date.now(); render(); save(); return; }
+  if (k === 'tmZero') { const t = tmr(); t.acc = 0; t.run = null; render(); save(); return; }
   if (k === 'clearLines') { S.lines = {}; render(); save(); toast('線條都清掉了'); return; }
   if (k === 'bkCopy') {
     if (!window.ORAPA) return;
@@ -2307,8 +2368,8 @@ function act(a) {
     else { const miss = S.pids.filter(p => !S.guess[p]); if (miss.length) return toast(`還有 ${miss.length} 件沒放：${miss.map(p => E.PIECE[p].n).join('、')}`); }
     if (guessIssues().length && secretLegal()) return toast('你的擺法不合規則，照「紀錄」裡的提醒修正後再提交（這次不扣答題機會）');
     const ok = placed === S.pids.length && S.secret.every(s => { const g = S.guess[s.pid]; return g && E.canon(E.shape(s.pid, g.r, g.ta, g.tb)) === E.canon(G(s)); });
-    if (ok) { S.over = true; S.won = true; ui.hold = null; toast('破案！'); }
-    else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
+    if (ok) { S.over = true; tmStop(); S.won = true; ui.hold = null; toast('破案！'); }
+    else { S.tries--; if (S.tries <= 0) { S.over = true; tmStop(); ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
   }
   if (k === 'clearGuess') { const keep = {}; let n = 0; for (const p in S.guess) if (isLocked(p)) { keep[p] = S.guess[p]; n++; } S.guess = keep; ui.hold = null; ui.ptr = null; ui.focus = null; render(); save(); if (n) toast(`清空了，鎖住的 ${n} 件留著`); return; }
@@ -2319,7 +2380,7 @@ function act(a) {
     render(); save(); return;
   }
   if (k === 'newg') { newSolo($('#nsel').value || 'k6'); render(); save(); return; }
-  if (k === 'reveal') { S.over = true; ui.hold = null; ui.ptr = null; ui.aim = null; render(); save(); return; }
+  if (k === 'reveal') { S.over = true; tmStop(); ui.hold = null; ui.ptr = null; ui.aim = null; render(); save(); return; }
   if (k === 'codeGo') { try { const { mode, sec } = dec($('#codeIn').value); newSolo(mode, sec, { t: 'code' }); const iss = E.check(sec.map(G)); render(); save(); toast(Object.keys(iss).length ? '題目載入了，但擺法不完全符合規則' : '題目載入了：' + modeName(modeOf())); } catch (e) { toast('看不懂這段代碼，請確認有完整複製'); } return; }
   if (k === 'hchip') {
     const i = HS.pids.indexOf(x);
@@ -2333,7 +2394,7 @@ function act(a) {
     HS.layout = Object.fromEntries(L.map(s => [s.pid, { r: s.r, ta: s.ta, tb: s.tb }])); ui.hold = null; render(); save(); return;
   }
   if (k === 'hClear') { HS.layout = {}; ui.hold = null; render(); save(); return; }
-  if (k === 'hStart') { HS.phase = 'live'; HS.shots = []; ui.hold = null; ui.ptr = null; ui.sel = null; render(); save(); return; }
+  if (k === 'hStart') { HS.phase = 'live'; HS.shots = []; HS.timer = { acc: 0, run: null }; ui.hold = null; ui.ptr = null; ui.sel = null; render(); save(); return; }
   if (k === 'hEdit') { HS.phase = 'setup'; ui.aim = null; ui.sel = null; render(); save(); return; }
   if (k === 'hClearLog') { HS.shots = []; ui.sel = null; render(); save(); return; }
   if (k === 'hCopy') {
@@ -2350,6 +2411,7 @@ ROOT.addEventListener('click', ev => {
 });
 $('#side').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act); });
 $('#qt').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+$('#tpill').addEventListener('click', () => act('tmGo'));
 $('#aim').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('#side').addEventListener('change', ev => {
   if (ev.target.id === 'hPath') { HS.showPath = ev.target.checked; drawBoard(); save(); }
@@ -2833,6 +2895,34 @@ function soloLog(fits) {
   } else body = recList(shown);
   return bar + `<div class="logwrap" data-keep="slog">${body}</div>`;
 }
+// ---- stopwatch: the player starts and pauses it; it goes by the clock, so it keeps counting while the page is closed
+const tmr = () => { const st = ui.view === 'host' ? HS : S; return st.timer || (st.timer = { acc: 0, run: null }); };
+const tmMs = t => t.acc + (t.run ? Date.now() - t.run : 0);
+const fmtT = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const CLOCK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="9.2" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9.2V6.3M6.3 1.6h3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function tmStop() { const t = S.timer; if (t && t.run) { t.acc += Date.now() - t.run; t.run = null; } }
+function timerBox() {
+  const t = tmr(), on = !!t.run, ms = tmMs(t);
+  return `<div class="timer">${CLOCK}<span class="tm${on ? ' on' : ''}" data-tm>${fmtT(ms)}</span><button class="btn" data-act="tmGo">${on ? '暫停' : ms ? '繼續' : '開始計時'}</button>${ms && !on ? '<button class="btn" data-act="tmZero">歸零</button>' : ''}</div>`;
+}
+const timeLine = () => S.timer && S.timer.acc >= 1000 ? `<p class="hint" style="margin-top:4px">用時 <b>${fmtT(S.timer.acc)}</b></p>` : '';
+// the small clock beside the board, so a running stopwatch stays in sight; tap it to pause or go on
+function tmShow() {
+  const pill = $('#tpill'); if (!pill) return;
+  const live = ui.view === 'host' ? HS.phase === 'live' : ui.view === 'solo' && !S.over, t = tmr(), ms = tmMs(t);
+  pill.hidden = !(live && (t.run || ms >= 1000));
+  if (pill.hidden) return;
+  pill.classList.toggle('on', !!t.run);
+  pill.innerHTML = `${CLOCK}<span data-tm>${fmtT(ms)}</span>`;
+  pill.setAttribute('aria-label', `${t.run ? '暫停計時' : '繼續計時'}，目前 ${fmtT(ms)}`);
+}
+let tmTick = null;
+function tmSync() { // one ticking clock, only while the stopwatch on screen runs
+  tmShow();
+  const run = !!tmr().run;
+  if (run && !tmTick) tmTick = setInterval(() => { if (!tmr().run) { clearInterval(tmTick); tmTick = null; return; } const v = fmtT(tmMs(tmr())); $('#play').getRootNode().querySelectorAll('[data-tm]').forEach(el => { el.textContent = v; }); }, 1000);
+  if (!run && tmTick) { clearInterval(tmTick); tmTick = null; }
+}
 // the player's own layout against the placement rules (a reminder only: says nothing about the answer)
 function guessIssues() {
   return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -2844,7 +2934,7 @@ function soloSide() {
   const fits = any && !S.over ? S.shots.map(s => !!verdict(gl, s)) : null, okN = fits ? fits.filter(Boolean).length : 0;
   const total = S.shots.length, nQ = S.shots.filter(isQ).length, nL = total - nQ;
   const status = S.over ? (S.won ? `<p class="hint" style="color:var(--ok);font-weight:700">${nQ ? `破案！共 ${total} 次行動：雷射 ${nL} 發、問格子 ${nQ} 次。` : `破案！用了 ${nL} 發雷射。`}</p>` : '<p class="hint" style="color:var(--bad);font-weight:700">這題沒解出來，答案已經攤在星圖上（白色虛線是你的擺法）。</p>') : '';
-  return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>發雷射</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
+  return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>發雷射</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${S.over ? '' : timerBox()}${curFav()}${keepWarn()}${status}${S.over ? timeLine() : ''}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺行星'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
@@ -2855,7 +2945,7 @@ function soloSide() {
 function hostSide() {
   if (HS.phase === 'live') {
     const rows = HS.shots.map((s, i) => logRow(`sel:h:${i}`, !!(ui.sel && ui.sel.type === 'h' && ui.sel.i === i), i + 1, s, '')).reverse().join('');
-    return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2><p class="hint" style="margin-top:0">玩家說「從 M 發射」，你就點 M；問「4E 那格有什麼」，就直接點那一格。答案出現在星圖下方。</p>
+    return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2>${timerBox()}<p class="hint" style="margin-top:0">玩家說「從 M 發射」，你就點 M；問「4E 那格有什麼」，就直接點那一格。答案出現在星圖下方。</p>
     <div class="row" style="margin-top:8px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="hPath"${HS.showPath ? ' checked' : ''}> 畫出路徑</label><label class="chip" style="cursor:pointer"><input type="checkbox" id="hHide"${HS.hide ? ' checked' : ''}> 遮住行星</label></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="hEdit">回去修改擺法</button><button class="btn" data-act="hCopy">複製題目代碼</button></div><input id="hCode" class="code" readonly hidden style="margin-top:8px"></div>
     <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log" data-keep="hlog">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
@@ -2884,6 +2974,7 @@ function render() {
   ui.logReset = false;
   $('#side').innerHTML = ui.view === 'host' ? hostSide() : soloSide();
   for (const [k, t] of keep) { const el = $('#side').querySelector(`[data-keep="${k}"]`); if (el) el.scrollTop = t; }
+  tmSync();
 }
 
 // ---------- actions ----------
@@ -3077,6 +3168,8 @@ function act(a) {
   if (k === 'lc') { ui.tool = 'line'; ui.lc = x; return render(); }
   if (k === 'rf') { ui.rf = x; ui.logReset = true; return render(); }
   if (k === 'rc') { ui.rc = ui.rc === x ? null : x; ui.logReset = true; return render(); }
+  if (k === 'tmGo') { const t = tmr(); if (t.run) { t.acc += Date.now() - t.run; t.run = null; } else t.run = Date.now(); render(); save(); return; }
+  if (k === 'tmZero') { const t = tmr(); t.acc = 0; t.run = null; render(); save(); return; }
   if (k === 'clearLines') { S.lines = {}; render(); save(); toast('線條都清掉了'); return; }
   if (k === 'bkCopy') {
     if (!window.ORAPA) return;
@@ -3144,8 +3237,8 @@ function act(a) {
     const miss = S.pids.filter(p => !S.guess[p]);
     if (miss.length) return toast(`還有 ${miss.length} 件沒放：${miss.map(p => E.PIECE[p].n).join('、')}`);
     if (guessIssues().length && secretLegal()) return toast('你的擺法不合規則，照「紀錄」裡的提醒修正後再提交（這次不扣答題機會）');
-    if (E.sameLayout(guessL(), secretL())) { S.over = true; S.won = true; ui.hold = null; toast('破案！'); }
-    else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
+    if (E.sameLayout(guessL(), secretL())) { S.over = true; tmStop(); S.won = true; ui.hold = null; toast('破案！'); }
+    else { S.tries--; if (S.tries <= 0) { S.over = true; tmStop(); ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
   }
   if (k === 'clearGuess') { const keep = {}; let n = 0; for (const p in S.guess) if (isLocked(p)) { keep[p] = S.guess[p]; n++; } S.guess = keep; ui.hold = null; ui.ptr = null; ui.focus = null; render(); save(); if (n) toast(`清空了，鎖住的 ${n} 件留著`); return; }
@@ -3156,7 +3249,7 @@ function act(a) {
     render(); save(); return;
   }
   if (k === 'newg') { newSolo($('#nsel').value || 'b0'); render(); save(); return; }
-  if (k === 'reveal') { S.over = true; ui.hold = null; ui.ptr = null; render(); save(); return; }
+  if (k === 'reveal') { S.over = true; tmStop(); ui.hold = null; ui.ptr = null; render(); save(); return; }
   if (k === 'codeGo') { try { const { mode, sec } = dec($('#codeIn').value); newSolo(mode, sec, { t: 'code' }); const iss = E.check(sec.map(G)); render(); save(); toast(Object.keys(iss).length ? '題目載入了，但擺法不完全符合規則' : '題目載入了：' + modeName(S.mode)); } catch (e) { toast('看不懂這段代碼，請確認有完整複製'); } return; }
   if (k === 'hRandPlace') {
     const L = randomLayout(hostPids(), (Date.now() % 2147483646) + 11);
@@ -3164,7 +3257,7 @@ function act(a) {
     HS.layout = Object.fromEntries(L.map(s => [s.pid, { r: s.r, tx: s.tx, ty: s.ty }])); ui.hold = null; ui.focus = null; render(); save(); return;
   }
   if (k === 'hClear') { HS.layout = {}; ui.hold = null; ui.focus = null; render(); save(); return; }
-  if (k === 'hStart') { HS.phase = 'live'; HS.shots = []; ui.hold = null; ui.ptr = null; ui.sel = null; ui.focus = null; render(); save(); return; }
+  if (k === 'hStart') { HS.phase = 'live'; HS.shots = []; HS.timer = { acc: 0, run: null }; ui.hold = null; ui.ptr = null; ui.sel = null; ui.focus = null; render(); save(); return; }
   if (k === 'hEdit') { HS.phase = 'setup'; ui.sel = null; render(); save(); return; }
   if (k === 'hClearLog') { HS.shots = []; ui.sel = null; render(); save(); return; }
   if (k === 'hCopy') {
@@ -3176,6 +3269,7 @@ function act(a) {
 }
 $('#side').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act); });
 $('#qt').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+$('#tpill').addEventListener('click', () => act('tmGo'));
 $('#aim').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('#side').addEventListener('change', ev => {
   if (ev.target.id === 'hPath') { HS.showPath = ev.target.checked; drawBoard(); save(); }
@@ -3665,6 +3759,34 @@ function soloLog(fits) {
   } else body = recList(shown);
   return bar + `<div class="logwrap" data-keep="slog">${body}</div>`;
 }
+// ---- stopwatch: the player starts and pauses it; it goes by the clock, so it keeps counting while the page is closed
+const tmr = () => { const st = ui.view === 'host' ? HS : S; return st.timer || (st.timer = { acc: 0, run: null }); };
+const tmMs = t => t.acc + (t.run ? Date.now() - t.run : 0);
+const fmtT = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const CLOCK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="9.2" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9.2V6.3M6.3 1.6h3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function tmStop() { const t = S.timer; if (t && t.run) { t.acc += Date.now() - t.run; t.run = null; } }
+function timerBox() {
+  const t = tmr(), on = !!t.run, ms = tmMs(t);
+  return `<div class="timer">${CLOCK}<span class="tm${on ? ' on' : ''}" data-tm>${fmtT(ms)}</span><button class="btn" data-act="tmGo">${on ? '暫停' : ms ? '繼續' : '開始計時'}</button>${ms && !on ? '<button class="btn" data-act="tmZero">歸零</button>' : ''}</div>`;
+}
+const timeLine = () => S.timer && S.timer.acc >= 1000 ? `<p class="hint" style="margin-top:4px">用時 <b>${fmtT(S.timer.acc)}</b></p>` : '';
+// the small clock beside the board, so a running stopwatch stays in sight; tap it to pause or go on
+function tmShow() {
+  const pill = $('#tpill'); if (!pill) return;
+  const live = ui.view === 'host' ? HS.phase === 'live' : ui.view === 'solo' && !S.over, t = tmr(), ms = tmMs(t);
+  pill.hidden = !(live && (t.run || ms >= 1000));
+  if (pill.hidden) return;
+  pill.classList.toggle('on', !!t.run);
+  pill.innerHTML = `${CLOCK}<span data-tm>${fmtT(ms)}</span>`;
+  pill.setAttribute('aria-label', `${t.run ? '暫停計時' : '繼續計時'}，目前 ${fmtT(ms)}`);
+}
+let tmTick = null;
+function tmSync() { // one ticking clock, only while the stopwatch on screen runs
+  tmShow();
+  const run = !!tmr().run;
+  if (run && !tmTick) tmTick = setInterval(() => { if (!tmr().run) { clearInterval(tmTick); tmTick = null; return; } const v = fmtT(tmMs(tmr())); $('#play').getRootNode().querySelectorAll('[data-tm]').forEach(el => { el.textContent = v; }); }, 1000);
+  if (!run && tmTick) { clearInterval(tmTick); tmTick = null; }
+}
 // the player's own layout against the placement rules (a reminder only: says nothing about the answer)
 function guessIssues() {
   return Object.entries(E.check(guessL())).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
@@ -3676,7 +3798,7 @@ function soloSide() {
   const fits = any && !S.over ? S.shots.map(s => !!verdict(gl, s)) : null, okN = fits ? fits.filter(Boolean).length : 0;
   const total = S.shots.length, nQ = S.shots.filter(isQ).length, nL = total - nQ;
   const status = S.over ? (S.won ? `<p class="hint" style="color:var(--ok);font-weight:700">${nQ ? `破案！共 ${total} 次行動：超音波 ${nL} 次、問格子 ${nQ} 次。` : `破案！用了 ${nL} 次超音波。`}</p>` : '<p class="hint" style="color:var(--bad);font-weight:700">這題沒解出來，答案已經攤在礦場上（白色虛線是你的擺法）。</p>') : '';
-  return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>次超音波</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${curFav()}${keepWarn()}${status}</div>
+  return `<div class="box"><div class="statrow"><div class="stats"><div><b>${nL}</b>次超音波</div><div><b>${nQ}</b>格問過</div><div><b>${S.tries}</b>次答題機會</div></div>${favBtn()}</div><p class="hint" style="margin-top:6px">${esc(modeName(MODEOF(S)))}・${srcText(S.src)}</p>${S.over ? '' : timerBox()}${curFav()}${keepWarn()}${status}${S.over ? timeLine() : ''}</div>
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺寶石'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
@@ -3687,7 +3809,7 @@ function soloSide() {
 function hostSide() {
   if (HS.phase === 'live') {
     const rows = HS.shots.map((s, i) => logRow(`sel:h:${i}`, !!(ui.sel && ui.sel.type === 'h' && ui.sel.i === i), i + 1, s, '')).reverse().join('');
-    return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2><p class="hint" style="margin-top:0">玩家說「從 M 發射」，你就點 M；問「4E 那格有什麼」，就直接點那一格。答案出現在礦場下方。</p>
+    return `<div class="box"><h2>出題中：${modeName(HS.mode)}</h2>${timerBox()}<p class="hint" style="margin-top:0">玩家說「從 M 發射」，你就點 M；問「4E 那格有什麼」，就直接點那一格。答案出現在礦場下方。</p>
     <div class="row" style="margin-top:8px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="hPath"${HS.showPath ? ' checked' : ''}> 畫出路徑</label><label class="chip" style="cursor:pointer"><input type="checkbox" id="hHide"${HS.hide ? ' checked' : ''}> 遮住寶石</label></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-act="hEdit">回去修改擺法</button><button class="btn" data-act="hCopy">複製題目代碼</button></div><input id="hCode" class="code" readonly hidden style="margin-top:8px"></div>
     <div class="box"><h2>已回答 ${HS.shots.length} 發</h2>${HS.shots.length ? `<ol class="log" data-keep="hlog">${rows}</ol><div class="row" style="margin-top:8px"><button class="btn" data-act="hClearLog">清除紀錄</button></div>` : '<p class="empty" style="padding:0">還沒有人發射。</p>'}</div>`;
@@ -3716,6 +3838,7 @@ function render() {
   ui.logReset = false;
   $('#side').innerHTML = ui.view === 'host' ? hostSide() : soloSide();
   for (const [k, t] of keep) { const el = $('#side').querySelector(`[data-keep="${k}"]`); if (el) el.scrollTop = t; }
+  tmSync();
 }
 
 // ---------- actions ----------
@@ -3909,6 +4032,8 @@ function act(a) {
   if (k === 'lc') { ui.tool = 'line'; ui.lc = x; return render(); }
   if (k === 'rf') { ui.rf = x; ui.logReset = true; return render(); }
   if (k === 'rc') { ui.rc = ui.rc === x ? null : x; ui.logReset = true; return render(); }
+  if (k === 'tmGo') { const t = tmr(); if (t.run) { t.acc += Date.now() - t.run; t.run = null; } else t.run = Date.now(); render(); save(); return; }
+  if (k === 'tmZero') { const t = tmr(); t.acc = 0; t.run = null; render(); save(); return; }
   if (k === 'clearLines') { S.lines = {}; render(); save(); toast('線條都清掉了'); return; }
   if (k === 'bkCopy') {
     if (!window.ORAPA) return;
@@ -3976,8 +4101,8 @@ function act(a) {
     const miss = S.pids.filter(p => !S.guess[p]);
     if (miss.length) return toast(`還有 ${miss.length} 件沒放：${miss.map(p => E.PIECE[p].n).join('、')}`);
     if (guessIssues().length && secretLegal()) return toast('你的擺法不合規則，照「紀錄」裡的提醒修正後再提交（這次不扣答題機會）');
-    if (E.sameLayout(guessL(), secretL())) { S.over = true; S.won = true; ui.hold = null; toast('破案！'); }
-    else { S.tries--; if (S.tries <= 0) { S.over = true; ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
+    if (E.sameLayout(guessL(), secretL())) { S.over = true; tmStop(); S.won = true; ui.hold = null; toast('破案！'); }
+    else { S.tries--; if (S.tries <= 0) { S.over = true; tmStop(); ui.hold = null; toast('第二次也不對，答案揭曉'); } else toast('不對喔，還剩 1 次機會'); }
     render(); save(); return;
   }
   if (k === 'clearGuess') { const keep = {}; let n = 0; for (const p in S.guess) if (isLocked(p)) { keep[p] = S.guess[p]; n++; } S.guess = keep; ui.hold = null; ui.ptr = null; ui.focus = null; render(); save(); if (n) toast(`清空了，鎖住的 ${n} 件留著`); return; }
@@ -3988,7 +4113,7 @@ function act(a) {
     render(); save(); return;
   }
   if (k === 'newg') { newSolo($('#nsel').value || 'm0'); render(); save(); return; }
-  if (k === 'reveal') { S.over = true; ui.hold = null; ui.ptr = null; render(); save(); return; }
+  if (k === 'reveal') { S.over = true; tmStop(); ui.hold = null; ui.ptr = null; render(); save(); return; }
   if (k === 'codeGo') { try { const { mode, sec } = dec($('#codeIn').value); newSolo(mode, sec, { t: 'code' }); const iss = E.check(sec.map(G)); render(); save(); toast(Object.keys(iss).length ? '題目載入了，但擺法不完全符合規則' : '題目載入了：' + modeName(S.mode)); } catch (e) { toast('看不懂這段代碼，請確認有完整複製'); } return; }
   if (k === 'hRandPlace') {
     const L = randomLayout(hostPids(), (Date.now() % 2147483646) + 11);
@@ -3996,7 +4121,7 @@ function act(a) {
     HS.layout = Object.fromEntries(L.map(s => [s.pid, { r: s.r, tx: s.tx, ty: s.ty }])); ui.hold = null; ui.focus = null; render(); save(); return;
   }
   if (k === 'hClear') { HS.layout = {}; ui.hold = null; ui.focus = null; render(); save(); return; }
-  if (k === 'hStart') { HS.phase = 'live'; HS.shots = []; ui.hold = null; ui.ptr = null; ui.sel = null; ui.focus = null; render(); save(); return; }
+  if (k === 'hStart') { HS.phase = 'live'; HS.shots = []; HS.timer = { acc: 0, run: null }; ui.hold = null; ui.ptr = null; ui.sel = null; ui.focus = null; render(); save(); return; }
   if (k === 'hEdit') { HS.phase = 'setup'; ui.sel = null; render(); save(); return; }
   if (k === 'hClearLog') { HS.shots = []; ui.sel = null; render(); save(); return; }
   if (k === 'hCopy') {
@@ -4008,6 +4133,7 @@ function act(a) {
 }
 $('#side').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act); });
 $('#qt').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+$('#tpill').addEventListener('click', () => act('tmGo'));
 $('#aim').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('#side').addEventListener('change', ev => {
   if (ev.target.id === 'hPath') { HS.showPath = ev.target.checked; drawBoard(); save(); }
