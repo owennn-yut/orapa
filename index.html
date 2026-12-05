@@ -1697,7 +1697,7 @@ let freshBoot = false; // nothing was stored on this device when the page opened
 const save = boot => {
   try { track(); } catch (e) { }
   if (!boot) lastT = Date.now();
-  const body = { S, HS, BK, REC, PROG, t: lastT };
+  const body = { S, HS, BK, REC, PROG, OPT, t: lastT };
   try { localStorage.setItem('o221b-v1', JSON.stringify(body)); } catch (e) { }
   try { if (window.ORAPA) window.ORAPA.saved(GAME, body, boot === true); } catch (e) { }
 };
@@ -1754,6 +1754,7 @@ function dec(str) {
 const BANK = {"k6":[{"sec":[{"pid":"rache","r":1,"ta":2,"tb":4},{"pid":"typewriter","r":3,"ta":9,"tb":5},{"pid":"snake","r":0,"ta":3,"tb":0},{"pid":"revolver","r":0,"ta":8,"tb":0},{"pid":"violin","r":0,"ta":1,"tb":2},{"pid":"hat","r":3,"ta":10,"tb":3}]},{"sec":[{"pid":"violin","r":5,"ta":3,"tb":3},{"pid":"hat","r":5,"ta":7,"tb":5},{"pid":"hound","r":3,"ta":9,"tb":3},{"pid":"napoleon","r":0,"ta":2,"tb":5},{"pid":"pipe","r":1,"ta":11,"tb":0},{"pid":"rache","r":1,"ta":3,"tb":1}]},{"sec":[{"pid":"violin","r":2,"ta":12,"tb":0},{"pid":"typewriter","r":2,"ta":8,"tb":3},{"pid":"snake","r":0,"ta":6,"tb":5},{"pid":"dancing","r":4,"ta":4,"tb":3},{"pid":"hat","r":3,"ta":3,"tb":7},{"pid":"hound","r":5,"ta":-1,"tb":5}]}],"k7":[{"sec":[{"pid":"pipe","r":0,"ta":7,"tb":0},{"pid":"loupe","r":2,"ta":10,"tb":2},{"pid":"snake","r":2,"ta":9,"tb":4},{"pid":"revolver","r":0,"ta":3,"tb":5},{"pid":"hound","r":3,"ta":5,"tb":3},{"pid":"typewriter","r":3,"ta":2,"tb":7},{"pid":"hat","r":1,"ta":2,"tb":3}]},{"sec":[{"pid":"violin","r":2,"ta":11,"tb":3},{"pid":"loupe","r":4,"ta":10,"tb":2},{"pid":"hound","r":4,"ta":4,"tb":4},{"pid":"napoleon","r":0,"ta":1,"tb":2},{"pid":"carbuncle","r":1,"ta":7,"tb":3},{"pid":"hat","r":3,"ta":2,"tb":6},{"pid":"revolver","r":1,"ta":8,"tb":0}]},{"sec":[{"pid":"violin","r":2,"ta":12,"tb":0},{"pid":"hat","r":2,"ta":5,"tb":2},{"pid":"hound","r":4,"ta":6,"tb":4},{"pid":"foot","r":0,"ta":5,"tb":5},{"pid":"typewriter","r":4,"ta":8,"tb":6},{"pid":"rache","r":0,"ta":3,"tb":0},{"pid":"dancing","r":0,"ta":0,"tb":6}]}],"h5":[{"sec":[{"pid":"pipe","r":4,"ta":2,"tb":5},{"pid":"typewriter","r":3,"ta":11,"tb":2},{"pid":"carbuncle","r":0,"ta":5,"tb":4},{"pid":"revolver","r":5,"ta":3,"tb":6},{"pid":"hat","r":0,"ta":6,"tb":0}]},{"sec":[{"pid":"violin","r":0,"ta":6,"tb":4},{"pid":"typewriter","r":3,"ta":5,"tb":3},{"pid":"hound","r":3,"ta":2,"tb":7},{"pid":"napoleon","r":0,"ta":6,"tb":0},{"pid":"revolver","r":0,"ta":8,"tb":2}]},{"sec":[{"pid":"violin","r":4,"ta":2,"tb":7},{"pid":"hat","r":4,"ta":4,"tb":2},{"pid":"hound","r":4,"ta":5,"tb":7},{"pid":"napoleon","r":0,"ta":0,"tb":3},{"pid":"foot","r":2,"ta":12,"tb":2}]}]};
 const LV = ['簡單', '中等', '困難'];
 let BK = [], REC = {}, PROG = {}; // bookmarks, best results by puzzle code, saved progress of bank puzzles
+let OPT = { path: true }; // the player's settings: path = draw a record's laser path on the board
 const clone = o => JSON.parse(JSON.stringify(o));
 const MODEOF = s => s.hidden ? 'h5' : 'k' + s.pids.length;
 const codeOf = st => enc(st.secret, MODEOF(st));
@@ -1884,7 +1885,7 @@ function drawBoard() {
     s += linesSVG(S.lines || {});
     s += focusMark();
     s += guessL().filter(g => isLocked(g.pid)).map(lockBadge).join(''); // on top, so a selection or the ring's bar never hides it
-    if (ui.sel && ui.sel.type === 's') {
+    if (ui.sel && ui.sel.type === 's' && OPT.path) {
       const sh = S.shots[ui.sel.i];
       if (sh) {
         if (S.over) s += beam(E.trace(secretL(), sh.p, sh.d), beamColor(sh.c), false);
@@ -2069,7 +2070,7 @@ function soloSide() {
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺道具'], ['mark', '標記'], ['line', '畫線']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">${S.hidden ? `這題有 ${S.pids.length} 件道具，是哪 ${S.pids.length} 件要自己推<small class="hint">　已擺 ${Object.keys(S.guess).length} 件</small>` : `這題的 ${S.pids.length} 件道具`}</h2>${palette(palPids(), S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼牌，選方向發射雷射。</li><li>用出口和顏色推理，把這題的道具擺上盤面。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${S.shots.some(x => typeof x.exit !== 'undefined') ? `<div class="row" style="margin:6px 0 4px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="sPath"${OPT.path ? ' checked' : ''}> 點紀錄時畫出光線</label><span class="hint" style="margin:0">${S.over ? '照答案的擺法走' : '照你目前的擺法走（虛線）'}</span></div>` : ''}${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼牌，選方向發射雷射。</li><li>用出口和顏色推理，把這題的道具擺上盤面。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === modeOf() ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="B 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -2419,6 +2420,7 @@ $('#tpill').addEventListener('click', () => act('tmGo'));
 $('#aim').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('#side').addEventListener('change', ev => {
   if (ev.target.id === 'hPath') { HS.showPath = ev.target.checked; drawBoard(); save(); }
+  if (ev.target.id === 'sPath') { OPT.path = ev.target.checked; drawBoard(); save(); }
   if (ev.target.id === 'hSpecial') { HS.special = ev.target.checked; render(); save(); }
   if (ev.target.id === 'hMode') { HS.mode = ev.target.value; render(); save(); }
   if (ev.target.id === 'hHide') { HS.hide = ev.target.checked; drawBoard(); save(); }
@@ -2453,6 +2455,7 @@ function start(data) {
   if (!d) { try { d = JSON.parse(localStorage.getItem('o221b-v1') || 'null'); } catch (e) { d = null; } }
   freshBoot = !d;
   try { if (d && Array.isArray(d.BK)) BK = d.BK.filter(b => b && typeof b.code === 'string' && validSolo(b.snap)); if (d && d.REC && typeof d.REC === 'object') REC = d.REC; if (d && d.PROG && typeof d.PROG === 'object') PROG = d.PROG; } catch (e) { }
+  OPT = { path: true, ...(d && d.OPT && typeof d.OPT === 'object' ? d.OPT : {}) };
   try {
     const mig = c => { try { const x = dec(c); return enc(x.sec, x.mode); } catch (e) { return c; } };
     const remap = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [mig(k), v]));
@@ -2473,7 +2476,7 @@ function start(data) {
 function registerCloud() {
   if (!window.ORAPA) return;
   window.ORAPA.register(GAME, {
-    get: () => JSON.parse(JSON.stringify({ S, HS, BK, REC, PROG, t: lastT, fresh: freshBoot })),
+    get: () => JSON.parse(JSON.stringify({ S, HS, BK, REC, PROG, OPT, t: lastT, fresh: freshBoot })),
     set: d => { Object.assign(ui, { hold: null, ptr: null, sel: null, focus: null }); if ('aim' in ui) ui.aim = null; S = null; HS = null; start(d); },
     refresh: () => { if (ui.view !== 'rules') render(); },
   });
@@ -2537,7 +2540,7 @@ let freshBoot = false; // nothing was stored on this device when the page opened
 const save = boot => {
   try { track(); } catch (e) { }
   if (!boot) lastT = Date.now();
-  const body = { S, HS, BK, REC, PROG, t: lastT };
+  const body = { S, HS, BK, REC, PROG, OPT, t: lastT };
   try { localStorage.setItem('orapa-space-v1', JSON.stringify(body)); } catch (e) { }
   try { if (window.ORAPA) window.ORAPA.saved(GAME, body, boot === true); } catch (e) { }
 };
@@ -2594,6 +2597,7 @@ function dec(str) {
 const BANK = {"b0":[{"sec":[{"pid":"bigwhite","r":0,"tx":2,"ty":5},{"pid":"ring","r":1,"tx":4,"ty":0},{"pid":"yellow","r":0,"tx":1,"ty":0},{"pid":"bigred","r":0,"tx":6,"ty":1},{"pid":"blue","r":0,"tx":6,"ty":5},{"pid":"smallred","r":0,"tx":10,"ty":6}]},{"sec":[{"pid":"bigwhite","r":2,"tx":4,"ty":0},{"pid":"ring","r":1,"tx":8,"ty":2},{"pid":"yellow","r":0,"tx":1,"ty":2},{"pid":"bigred","r":0,"tx":9,"ty":0},{"pid":"blue","r":0,"tx":4,"ty":4},{"pid":"smallred","r":0,"tx":0,"ty":1}]},{"sec":[{"pid":"bigwhite","r":3,"tx":9,"ty":3},{"pid":"ring","r":1,"tx":2,"ty":0},{"pid":"yellow","r":0,"tx":5,"ty":1},{"pid":"bigred","r":0,"tx":3,"ty":5},{"pid":"blue","r":0,"tx":6,"ty":4},{"pid":"smallred","r":0,"tx":4,"ty":3}]}],"b1":[{"sec":[{"pid":"bigwhite","r":2,"tx":1,"ty":0},{"pid":"ring","r":0,"tx":0,"ty":4},{"pid":"yellow","r":0,"tx":5,"ty":0},{"pid":"bigred","r":0,"tx":3,"ty":5},{"pid":"blue","r":0,"tx":8,"ty":4},{"pid":"smallred","r":0,"tx":7,"ty":5},{"pid":"bh1","r":0,"tx":10,"ty":1}]},{"sec":[{"pid":"bigwhite","r":0,"tx":3,"ty":5},{"pid":"ring","r":0,"tx":0,"ty":3},{"pid":"yellow","r":0,"tx":6,"ty":2},{"pid":"bigred","r":0,"tx":9,"ty":3},{"pid":"blue","r":0,"tx":2,"ty":0},{"pid":"smallred","r":0,"tx":8,"ty":5},{"pid":"bh1","r":0,"tx":5,"ty":2}]},{"sec":[{"pid":"bigwhite","r":1,"tx":0,"ty":2},{"pid":"ring","r":0,"tx":1,"ty":0},{"pid":"yellow","r":0,"tx":8,"ty":0},{"pid":"bigred","r":0,"tx":5,"ty":2},{"pid":"blue","r":0,"tx":7,"ty":5},{"pid":"smallred","r":0,"tx":8,"ty":3},{"pid":"bh1","r":0,"tx":7,"ty":4}]}],"b2":[{"sec":[{"pid":"bigwhite","r":3,"tx":9,"ty":1},{"pid":"ring","r":1,"tx":7,"ty":3},{"pid":"yellow","r":0,"tx":2,"ty":3},{"pid":"bigred","r":0,"tx":3,"ty":0},{"pid":"blue","r":0,"tx":1,"ty":1},{"pid":"smallred","r":0,"tx":4,"ty":6},{"pid":"bh1","r":0,"tx":8,"ty":0},{"pid":"bh2","r":0,"tx":0,"ty":3}]},{"sec":[{"pid":"bigwhite","r":2,"tx":3,"ty":0},{"pid":"ring","r":0,"tx":2,"ty":2},{"pid":"yellow","r":0,"tx":7,"ty":1},{"pid":"bigred","r":0,"tx":0,"ty":3},{"pid":"blue","r":0,"tx":4,"ty":4},{"pid":"smallred","r":0,"tx":0,"ty":1},{"pid":"bh1","r":0,"tx":3,"ty":6},{"pid":"bh2","r":0,"tx":8,"ty":5}]},{"sec":[{"pid":"bigwhite","r":0,"tx":0,"ty":5},{"pid":"ring","r":0,"tx":7,"ty":3},{"pid":"yellow","r":0,"tx":1,"ty":1},{"pid":"bigred","r":0,"tx":4,"ty":2},{"pid":"blue","r":0,"tx":5,"ty":4},{"pid":"smallred","r":0,"tx":7,"ty":6},{"pid":"bh1","r":0,"tx":9,"ty":5},{"pid":"bh2","r":0,"tx":4,"ty":1}]}]};
 const LV = ['簡單', '中等', '困難'];
 let BK = [], REC = {}, PROG = {}; // bookmarks, best results by puzzle code, saved progress of bank puzzles
+let OPT = { path: true }; // the player's settings: path = draw a record's laser path on the board
 const clone = o => JSON.parse(JSON.stringify(o));
 const MODEOF = s => s.mode;
 const codeOf = st => enc(st.secret, MODEOF(st));
@@ -2757,7 +2761,7 @@ function drawBoard() {
     s += linesSVG(S.lines || {});
     s += focusMark();
     s += guessL().filter(g => isLocked(g.pid)).map(lockBadge).join(''); // on top, so a selection or the ring's bar never hides it
-    if (ui.sel && ui.sel.type === 's') {
+    if (ui.sel && ui.sel.type === 's' && OPT.path) {
       const sh = S.shots[ui.sel.i];
       if (sh && !isQ(sh)) {
         if (S.over) s += beam(E.trace(secretL(), sh.p), beamColor(sh.c), false);
@@ -2943,7 +2947,7 @@ function soloSide() {
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺行星'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射雷射。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把行星擺上星圖。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${S.shots.some(x => typeof x.exit !== 'undefined') ? `<div class="row" style="margin:6px 0 4px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="sPath"${OPT.path ? ' checked' : ''}> 點紀錄時畫出光線</label><span class="hint" style="margin:0">${S.over ? '照答案的擺法走' : '照你目前的擺法走（虛線）'}</span></div>` : ''}${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射雷射。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把行星擺上星圖。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -3278,6 +3282,7 @@ $('#tpill').addEventListener('click', () => act('tmGo'));
 $('#aim').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('#side').addEventListener('change', ev => {
   if (ev.target.id === 'hPath') { HS.showPath = ev.target.checked; drawBoard(); save(); }
+  if (ev.target.id === 'sPath') { OPT.path = ev.target.checked; drawBoard(); save(); }
   if (ev.target.id === 'hHide') { HS.hide = ev.target.checked; drawBoard(); save(); }
   if (ev.target.id === 'hMode') {
     HS.mode = ev.target.value;
@@ -3322,6 +3327,7 @@ function start(data) {
   if (!d) { try { d = JSON.parse(localStorage.getItem('orapa-space-v1') || 'null'); } catch (e) { d = null; } }
   freshBoot = !d;
   try { if (d && Array.isArray(d.BK)) BK = d.BK.filter(b => b && typeof b.code === 'string' && validSolo(b.snap)); if (d && d.REC && typeof d.REC === 'object') REC = d.REC; if (d && d.PROG && typeof d.PROG === 'object') PROG = d.PROG; } catch (e) { }
+  OPT = { path: true, ...(d && d.OPT && typeof d.OPT === 'object' ? d.OPT : {}) };
   try {
     const mig = c => { try { const x = dec(c); return enc(x.sec, x.mode); } catch (e) { return c; } };
     const remap = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [mig(k), v]));
@@ -3340,7 +3346,7 @@ function start(data) {
 function registerCloud() {
   if (!window.ORAPA) return;
   window.ORAPA.register(GAME, {
-    get: () => JSON.parse(JSON.stringify({ S, HS, BK, REC, PROG, t: lastT, fresh: freshBoot })),
+    get: () => JSON.parse(JSON.stringify({ S, HS, BK, REC, PROG, OPT, t: lastT, fresh: freshBoot })),
     set: d => { Object.assign(ui, { hold: null, ptr: null, sel: null, focus: null }); if ('aim' in ui) ui.aim = null; S = null; HS = null; start(d); },
     refresh: () => { if (ui.view !== 'rules') render(); },
   });
@@ -3406,7 +3412,7 @@ let freshBoot = false; // nothing was stored on this device when the page opened
 const save = boot => {
   try { track(); } catch (e) { }
   if (!boot) lastT = Date.now();
-  const body = { S, HS, BK, REC, PROG, t: lastT };
+  const body = { S, HS, BK, REC, PROG, OPT, t: lastT };
   try { localStorage.setItem('orapa-mine-v1', JSON.stringify(body)); } catch (e) { }
   try { if (window.ORAPA) window.ORAPA.saved(GAME, body, boot === true); } catch (e) { }
 };
@@ -3463,6 +3469,7 @@ function dec(str) {
 const BANK = {"m0":[{"sec":[{"pid":"wtri","r":1,"tx":6,"ty":1},{"pid":"wrho","r":0,"tx":7,"ty":4},{"pid":"btri","r":2,"tx":0,"ty":6},{"pid":"ytri","r":3,"tx":7,"ty":0},{"pid":"rpar","r":0,"tx":0,"ty":2}]},{"sec":[{"pid":"wtri","r":2,"tx":2,"ty":2},{"pid":"wrho","r":0,"tx":2,"ty":6},{"pid":"btri","r":3,"tx":8,"ty":4},{"pid":"ytri","r":1,"tx":6,"ty":2},{"pid":"rpar","r":0,"tx":3,"ty":5}]},{"sec":[{"pid":"wtri","r":3,"tx":6,"ty":2},{"pid":"wrho","r":0,"tx":0,"ty":3},{"pid":"btri","r":0,"tx":3,"ty":5},{"pid":"ytri","r":0,"tx":3,"ty":3},{"pid":"rpar","r":0,"tx":4,"ty":1}]}],"m1":[{"sec":[{"pid":"wtri","r":2,"tx":6,"ty":4},{"pid":"wrho","r":0,"tx":0,"ty":4},{"pid":"btri","r":0,"tx":1,"ty":0},{"pid":"ytri","r":2,"tx":3,"ty":3},{"pid":"rpar","r":1,"tx":8,"ty":1},{"pid":"clear","r":2,"tx":6,"ty":7}]},{"sec":[{"pid":"wtri","r":2,"tx":3,"ty":0},{"pid":"wrho","r":0,"tx":2,"ty":6},{"pid":"btri","r":3,"tx":8,"ty":3},{"pid":"ytri","r":0,"tx":1,"ty":0},{"pid":"rpar","r":0,"tx":2,"ty":4},{"pid":"clear","r":2,"tx":4,"ty":3}]},{"sec":[{"pid":"wtri","r":1,"tx":1,"ty":2},{"pid":"wrho","r":0,"tx":4,"ty":0},{"pid":"btri","r":0,"tx":6,"ty":2},{"pid":"ytri","r":0,"tx":2,"ty":0},{"pid":"rpar","r":1,"tx":6,"ty":4},{"pid":"clear","r":1,"tx":4,"ty":3}]}],"m2":[{"sec":[{"pid":"wtri","r":1,"tx":2,"ty":1},{"pid":"wrho","r":0,"tx":6,"ty":0},{"pid":"btri","r":1,"tx":0,"ty":1},{"pid":"ytri","r":0,"tx":0,"ty":5},{"pid":"rpar","r":1,"tx":9,"ty":4},{"pid":"clear","r":0,"tx":8,"ty":1},{"pid":"black","r":0,"tx":5,"ty":5}]},{"sec":[{"pid":"wtri","r":0,"tx":4,"ty":5},{"pid":"wrho","r":0,"tx":1,"ty":0},{"pid":"btri","r":0,"tx":6,"ty":2},{"pid":"ytri","r":1,"tx":4,"ty":2},{"pid":"rpar","r":1,"tx":8,"ty":5},{"pid":"clear","r":2,"tx":1,"ty":7},{"pid":"black","r":0,"tx":2,"ty":4}]},{"sec":[{"pid":"wtri","r":3,"tx":2,"ty":2},{"pid":"wrho","r":0,"tx":5,"ty":1},{"pid":"btri","r":1,"tx":0,"ty":3},{"pid":"ytri","r":3,"tx":3,"ty":6},{"pid":"rpar","r":1,"tx":5,"ty":3},{"pid":"clear","r":2,"tx":5,"ty":0},{"pid":"black","r":0,"tx":2,"ty":6}]}]};
 const LV = ['簡單', '中等', '困難'];
 let BK = [], REC = {}, PROG = {}; // bookmarks, best results by puzzle code, saved progress of bank puzzles
+let OPT = { path: true }; // the player's settings: path = draw a record's laser path on the board
 const clone = o => JSON.parse(JSON.stringify(o));
 const MODEOF = s => s.mode;
 const codeOf = st => enc(st.secret, MODEOF(st));
@@ -3620,7 +3627,7 @@ function drawBoard() {
     s += linesSVG(S.lines || {});
     s += focusMark();
     s += guessL().filter(g => isLocked(g.pid)).map(lockBadge).join(''); // on top, so a selection or the ring's bar never hides it
-    if (ui.sel && ui.sel.type === 's') {
+    if (ui.sel && ui.sel.type === 's' && OPT.path) {
       const sh = S.shots[ui.sel.i];
       if (sh && !isQ(sh)) {
         if (S.over) s += beam(E.trace(secretL(), sh.p), beamColor(sh.c), false);
@@ -3807,7 +3814,7 @@ function soloSide() {
   <div class="box tools"><h2>工具</h2><div class="seg" role="group" aria-label="工具">${[['place', '擺寶石'], ['mark', '標記'], ['line', '畫線'], ['ask', '問格子']].map(([k, n]) => `<button data-act="tool:${k}" aria-pressed="${ui.tool === k}"${S.over ? ' disabled' : ''}>${n}</button>`).join('')}</div>${ui.tool === 'mark' && !S.over ? mkRow() : ''}${ui.tool === 'line' && !S.over ? lineRow() : ''}<p class="hint tip">${TOOLHINT[ui.tool]}</p>
   <h2 style="margin-top:14px">這題：${modeName(S.mode)}</h2>${palette(S.pids, S.guess)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-act="submit"${S.over ? ' disabled' : ''}>提交答案</button><button class="btn" data-act="clearGuess"${S.over || !Object.keys(S.guess).some(p => !isLocked(p)) ? ' disabled' : ''}>清空我的擺法</button></div></div>
-  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射超音波。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把寶石擺上礦場。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
+  <div class="box"><h2>紀錄${any && !S.over && total ? `<small class="hint">　你的擺法和 ${okN}/${total} 筆相符${bad.length ? '，但不合規則' : ''}</small>` : ''}</h2>${S.shots.some(x => typeof x.exit !== 'undefined') ? `<div class="row" style="margin:6px 0 4px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="sPath"${OPT.path ? ' checked' : ''}> 點紀錄時畫出光線</label><span class="hint" style="margin:0">${S.over ? '照答案的擺法走' : '照你目前的擺法走（虛線）'}</span></div>` : ''}${bad.length ? `<p class="hint warn" style="margin:6px 0 0">⚠ 你的擺法不合規則，提交前要先修正：</p><ul class="issues" style="margin-bottom:10px">${bad.join('')}</ul>` : ''}${total ? soloLog(fits) : '<ol class="empty"><li>點盤邊號碼發射超音波。</li><li>也可以切到「問格子」，直接問某一格裡有什麼，同樣算一次行動。</li><li>用出口和顏色推理，把寶石擺上礦場。</li><li>每發紀錄會即時檢查跟你的擺法對不對得上。</li><li>全部擺好就按「提交答案」。</li></ol>'}</div>
   <div class="box"><h2>換一題</h2><p class="hint" style="margin:0 0 10px">想照難度一題一題練，可以去<button class="linkbtn" data-act="goBank">題庫</button>。</p><div class="row"><label for="nsel">題目</label><select id="nsel" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === S.mode ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="newg">新題目</button><button class="btn" data-act="reveal"${S.over ? ' disabled' : ''}>放棄並揭曉</button></div>
   <details style="margin-top:10px"><summary>解朋友出的題（貼上題目代碼）</summary><div class="row" style="margin-top:8px"><input id="codeIn" class="code" placeholder="${CODE} 開頭的代碼" autocomplete="off"><button class="btn" data-act="codeGo">開始解題</button></div></details></div>${keepBox()}`;
 }
@@ -4142,6 +4149,7 @@ $('#tpill').addEventListener('click', () => act('tmGo'));
 $('#aim').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('#side').addEventListener('change', ev => {
   if (ev.target.id === 'hPath') { HS.showPath = ev.target.checked; drawBoard(); save(); }
+  if (ev.target.id === 'sPath') { OPT.path = ev.target.checked; drawBoard(); save(); }
   if (ev.target.id === 'hHide') { HS.hide = ev.target.checked; drawBoard(); save(); }
   if (ev.target.id === 'hMode') {
     HS.mode = ev.target.value;
@@ -4188,6 +4196,7 @@ function start(data) {
   if (!d) { try { d = JSON.parse(localStorage.getItem('orapa-mine-v1') || 'null'); } catch (e) { d = null; } }
   freshBoot = !d;
   try { if (d && Array.isArray(d.BK)) BK = d.BK.filter(b => b && typeof b.code === 'string' && validSolo(b.snap)); if (d && d.REC && typeof d.REC === 'object') REC = d.REC; if (d && d.PROG && typeof d.PROG === 'object') PROG = d.PROG; } catch (e) { }
+  OPT = { path: true, ...(d && d.OPT && typeof d.OPT === 'object' ? d.OPT : {}) };
   try {
     const mig = c => { try { const x = dec(c); return enc(x.sec, x.mode); } catch (e) { return c; } };
     const remap = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [mig(k), v]));
@@ -4206,7 +4215,7 @@ function start(data) {
 function registerCloud() {
   if (!window.ORAPA) return;
   window.ORAPA.register(GAME, {
-    get: () => JSON.parse(JSON.stringify({ S, HS, BK, REC, PROG, t: lastT, fresh: freshBoot })),
+    get: () => JSON.parse(JSON.stringify({ S, HS, BK, REC, PROG, OPT, t: lastT, fresh: freshBoot })),
     set: d => { Object.assign(ui, { hold: null, ptr: null, sel: null, focus: null }); if ('aim' in ui) ui.aim = null; S = null; HS = null; start(d); },
     refresh: () => { if (ui.view !== 'rules') render(); },
   });
