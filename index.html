@@ -2085,14 +2085,18 @@ function hostSide() {
   const issues = Object.entries(iss).map(([pid, list]) => `<li>${esc(E.PIECE[pid].n)}：${list.join('、')}</li>`);
   if (missing.length) issues.push(`<li>還有 ${missing.length} 件沒放：${missing.map(p => esc(E.PIECE[p].n)).join('、')}</li>`);
   const colors = new Set(HS.pids.map(p => E.PIECE[p].c));
+  // standard play: red, yellow, blue and white at least once each; a puzzle marked special may skip this
+  const lack = ['R', 'Y', 'B', 'W'].filter(c => !colors.has(c)), cname = c => E.COLORS[c][0].replace('色', '');
   const need = MODE_N[HS.mode];
+  if (HS.pids.length && lack.length && !HS.special) issues.unshift(`<li>標準玩法紅、黃、藍、白四種顏色至少各一件，目前少了${lack.map(c => E.COLORS[c][0]).join("、")}。這題是特殊規格的話，勾上面的「這題是特殊規格」。</li>`);
   if (HS.pids.length !== need) issues.unshift(`<li>這種題目要剛好 ${need} 件，目前選了 ${HS.pids.length} 件</li>`);
   const ready = HS.pids.length > 0 && !issues.length;
   return `<div class="box"><h2>1. 選題目和道具</h2><div class="row" style="margin-bottom:10px"><label for="hMode">題目</label><select id="hMode" class="code" style="width:auto">${MODES.map(([v, t]) => `<option value="${v}"${v === HS.mode ? ' selected' : ''}>${t}</option>`).join('')}</select></div><div class="chips">${E.PIECES.map(P => `<button class="chip" data-act="hchip:${P.id}" aria-pressed="${HS.pids.includes(P.id)}">${sw(P.c)}${esc(P.n)}</button>`).join('')}</div>
-  <div class="row" style="margin-top:10px"><button class="btn" data-act="hRandPick">隨機選 ${need} 件</button><span class="hint" style="margin:0">已選 ${HS.pids.length} 件${colors.size < 4 && HS.pids.length ? '，標準玩法四色各至少一件' : ''}</span></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="hRandPick">隨機選 ${need} 件</button><span class="hint" style="margin:0">已選 ${HS.pids.length} 件${lack.length && HS.pids.length ? `，還少${lack.map(cname).join('、')}色` : HS.pids.length ? '，四色都有' : ''}</span></div>
+  <div class="row" style="margin-top:8px"><label class="chip" style="cursor:pointer"><input type="checkbox" id="hSpecial"${HS.special ? ' checked' : ''}> 這題是特殊規格（不用四色各一件）</label></div></div>
   <div class="box tools"><h2>2. 擺上盤面</h2>${HS.pids.length ? palette(HS.pids, HS.layout) : '<p class="hint">先在上面選道具。</p>'}
   <div class="row" style="margin-top:10px"><button class="btn" data-act="hRandPlace"${HS.pids.length ? '' : ' disabled'}>隨機擺放</button><button class="btn" data-act="hClear"${L.length ? '' : ' disabled'}>全部收回</button></div>
-  <ul class="issues${ready ? ' ok' : ''}">${ready ? '<li>✓ 擺法符合規則</li>' : issues.join('')}</ul></div>
+  <ul class="issues${ready ? ' ok' : ''}">${ready ? `<li>✓ 擺法符合規則${HS.special && lack.length ? `（特殊規格：沒有${lack.map(cname).join('、')}色）` : ''}</li>` : issues.join('')}</ul></div>
   <div class="box"><h2>3. 開始出題</h2><p class="hint" style="margin-top:0">開始後點號碼牌就會算出出口和顏色，適合當實體遊戲的出題助手；也可以複製代碼給朋友在「單人練習」解。</p><button class="btn pri" data-act="hStart"${ready ? '' : ' disabled'}>開始出題</button></div>`;
 }
 
@@ -2415,6 +2419,7 @@ $('#tpill').addEventListener('click', () => act('tmGo'));
 $('#aim').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('#side').addEventListener('change', ev => {
   if (ev.target.id === 'hPath') { HS.showPath = ev.target.checked; drawBoard(); save(); }
+  if (ev.target.id === 'hSpecial') { HS.special = ev.target.checked; render(); save(); }
   if (ev.target.id === 'hMode') { HS.mode = ev.target.value; render(); save(); }
   if (ev.target.id === 'hHide') { HS.hide = ev.target.checked; drawBoard(); save(); }
 });
